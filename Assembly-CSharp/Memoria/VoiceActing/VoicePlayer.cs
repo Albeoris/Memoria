@@ -5,6 +5,7 @@ using Memoria.Assets;
 using Memoria.Data;
 using Memoria.Prime;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -271,7 +272,7 @@ public class VoicePlayer : SoundPlayer
             dialog.StartCoroutine(WaitAndSelectChoice(dialog));
     }
 
-    private static System.Collections.IEnumerator WaitAndSelectChoice(Dialog dialog)
+    private static IEnumerator WaitAndSelectChoice(Dialog dialog)
     {
         while (dialog.CurrentState == Dialog.State.OpenAnimation || dialog.CurrentState == Dialog.State.TextAnimation || (dialog.CurrentState == Dialog.State.CompleteAnimation && !dialog.IsChoiceReady))
             yield return null;
@@ -290,7 +291,7 @@ public class VoicePlayer : SoundPlayer
         dialog.StartCoroutine(WaitAndDismiss(dialog));
     }
 
-    private static System.Collections.IEnumerator WaitAndDismiss(Dialog dialog)
+    private static IEnumerator WaitAndDismiss(Dialog dialog)
     {
         while (dialog.CurrentState == Dialog.State.OpenAnimation || dialog.CurrentState == Dialog.State.TextAnimation)
             yield return null;
