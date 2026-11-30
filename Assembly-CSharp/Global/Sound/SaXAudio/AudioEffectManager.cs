@@ -403,6 +403,9 @@ namespace Global.Sound.SaXAudio
                     lines.Add(effectPreset.ToString());
 
                 String path = Path.Combine(modLocation, $"{FILENAME}{(backup ? ".bak" : "")}");
+                String directory = Path.GetDirectoryName(path);
+                if (!String.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+                    Directory.CreateDirectory(directory);
                 File.WriteAllLines(path, lines.ToArray());
                 Log.Message($"[AudioEffectManager] Saved {mod} presets to CSV");
             }
