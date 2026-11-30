@@ -276,10 +276,6 @@ public class AllSoundDispatchPlayer : SoundPlayer
                 // We stop the music immediately if it's paused. Otherwise it can be "stuck" (and never been used anymore).
                 Boolean isPaused = ISdLibAPIProxy.Instance.SdSoundSystem_SoundCtrl_IsPaused(soundProfile.SoundID) != 0;
                 ISdLibAPIProxy.Instance.SdSoundSystem_SoundCtrl_Stop(soundProfile.SoundID, isPaused ? 0 : MINIMUM_SONG_FADE_MS);
-                if (isPaused)
-                {
-                    soundProfile.SoundID = 0;
-                }
             }
             if (ObjNo == this.suspendBgmNo)
             {

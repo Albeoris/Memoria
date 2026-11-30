@@ -278,6 +278,12 @@ namespace Global.Sound.SaXAudio
 
         public override void SdSoundSystem_SoundCtrl_Stop(Int32 soundID, Int32 transTimeMSec)
         {
+            if (SdSoundSystem_SoundCtrl_IsPaused(soundID) != 0) // Stop immediately if paused
+            {
+                SaXAudio.Stop(soundID, 0f);
+                return;
+            }
+
             if (transTimeMSec < 100) transTimeMSec = 100; // Add a small fade
             SaXAudio.Stop(soundID, transTimeMSec / 1000f);
         }
