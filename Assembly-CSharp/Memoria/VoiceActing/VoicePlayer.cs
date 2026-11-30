@@ -16,6 +16,7 @@ public class VoicePlayer : SoundPlayer
     private static Int32 specialLastPlayed;
     private static Int32 specialCount = 0;
     private static readonly List<HoldDialogRule> moddedHoldDialogRules = new List<HoldDialogRule>();
+    private static readonly Queue<Action> pendingCallbacks = new Queue<Action>();
 
     public static Boolean closeDialogOnFinish = false;
 
@@ -60,22 +61,21 @@ public class VoicePlayer : SoundPlayer
     {
         if (onFinished != null)
         {
+            Int32 targetSoundID = soundProfile.SoundID;
             if (ISdLibAPIProxy.Instance is SdLibAPIWithSaXAudio)
             {
                 SaXAudio.OnFinishedDelegate handler = null;
                 handler = (soundID) =>
                 {
-                    if (!watcherOfSound.ContainsKey(soundProfile))
-                    {
-                        SaXAudio.OnVoiceFinished -= handler;
+                    if (soundID != targetSoundID)
                         return;
-                    }
-                    if (soundProfile.SoundID == soundID)
-                    {
-                        SaXAudio.OnVoiceFinished -= handler;
-                        watcherOfSound.Remove(soundProfile);
-                        onFinished();
-                    }
+                    SaXAudio.OnVoiceFinished -= handler;
+                    lock (pendingCallbacks)
+                        pendingCallbacks.Enqueue(() =>
+                        {
+                            if (soundProfile.SoundID == targetSoundID && watcherOfSound.Remove(soundProfile))
+                                onFinished();
+                        });
                 };
                 watcherOfSound[soundProfile] = null;
                 SaXAudio.OnVoiceFinished += handler;
@@ -90,19 +90,28 @@ public class VoicePlayer : SoundPlayer
                         Thread.Sleep(500);
                         while (true)
                         {
-                            Int32 currentTime = ISdLibAPIProxy.Instance.SdSoundSystem_SoundCtrl_GetElapsedPlaybackTime(soundProfile.SoundID);
+                            Int32 currentTime = ISdLibAPIProxy.Instance.SdSoundSystem_SoundCtrl_GetElapsedPlaybackTime(targetSoundID);
                             if (currentTime == 0)
                             {
-                                onFinished();
+                                lock (pendingCallbacks)
+                                    pendingCallbacks.Enqueue(() =>
+                                    {
+                                        if (soundProfile.SoundID == targetSoundID && watcherOfSound.Remove(soundProfile))
+                                            onFinished();
+                                    });
                                 break;
                             }
                             Thread.Sleep(50);
                         }
-                        watcherOfSound.Remove(soundProfile);
                     }
                     catch (Exception)
                     {
-                        watcherOfSound.Remove(soundProfile);
+                        lock (pendingCallbacks)
+                            pendingCallbacks.Enqueue(() =>
+                            {
+                                if (soundProfile.SoundID == targetSoundID)
+                                    watcherOfSound.Remove(soundProfile);
+                            });
                     }
                 });
                 watcherOfSound[soundProfile] = onFinishThread;
@@ -110,12 +119,6 @@ public class VoicePlayer : SoundPlayer
             }
         }
 
-        if (ISdLibAPIProxy.Instance.SdSoundSystem_SoundCtrl_IsExist(soundProfile.SoundID) == 0)
-        {
-            SoundLib.Log("failed to play sound");
-            soundProfile.SoundID = 0;
-            return;
-        }
         ISdLibAPIProxy.Instance.SdSoundSystem_SoundCtrl_SetVolume(soundProfile.SoundID, soundProfile.SoundVolume * this.Volume, 0);
         ISdLibAPIProxy.Instance.SdSoundSystem_SoundCtrl_SetPanning(soundProfile.SoundID, soundProfile.Panning, 0);
         ISdLibAPIProxy.Instance.SdSoundSystem_SoundCtrl_SetPitch(soundProfile.SoundID, soundProfile.Pitch, 0);
@@ -255,7 +258,8 @@ public class VoicePlayer : SoundPlayer
                 }
             };
 
-            if (isMsgEmpty) new Thread(() => AfterSoundFinished_SelectChoice(dialog)).Start();
+            if (isMsgEmpty)
+                AfterSoundFinished_SelectChoice(dialog);
         }
     }
 
@@ -263,21 +267,35 @@ public class VoicePlayer : SoundPlayer
     {
         if (dialog == specialDialog) specialDialog = null;
         soundOfDialog.Remove(dialog);
-        while (dialog.CurrentState == Dialog.State.OpenAnimation || dialog.CurrentState == Dialog.State.TextAnimation || !dialog.IsChoiceReady)
-            Thread.Sleep(1000 / Configuration.Graphics.FieldTPS);
-        dialog.OnOptionChange?.Invoke(dialog.Id, dialog.SelectChoice); // Simulate a choice change so the default selected line plays
+        if (dialog != null && dialog.gameObject.activeInHierarchy)
+            dialog.StartCoroutine(WaitAndSelectChoice(dialog));
+    }
+
+    private static System.Collections.IEnumerator WaitAndSelectChoice(Dialog dialog)
+    {
+        while (dialog.CurrentState == Dialog.State.OpenAnimation || dialog.CurrentState == Dialog.State.TextAnimation || (dialog.CurrentState == Dialog.State.CompleteAnimation && !dialog.IsChoiceReady))
+            yield return null;
+        if (dialog.CurrentState == Dialog.State.CompleteAnimation && dialog.IsChoiceReady)
+            dialog.OnOptionChange?.Invoke(dialog.Id, dialog.SelectChoice);
     }
 
     private static void AfterSoundFinished_Dismiss(Dialog dialog)
     {
         if (dialog == specialDialog) specialDialog = null;
         soundOfDialog.Remove(dialog);
+        if (dialog == null || !dialog.gameObject.activeInHierarchy)
+            return;
         if (dialog.EndMode > 0 && FF9StateSystem.Common.FF9.fldMapNo != 3009 && FF9StateSystem.Common.FF9.fldMapNo != 3010)
             return; // Timed dialog: let the dialog's own timed automatic closure handle it
+        dialog.StartCoroutine(WaitAndDismiss(dialog));
+    }
+
+    private static System.Collections.IEnumerator WaitAndDismiss(Dialog dialog)
+    {
         while (dialog.CurrentState == Dialog.State.OpenAnimation || dialog.CurrentState == Dialog.State.TextAnimation)
-            Thread.Sleep(1000 / Configuration.Graphics.FieldTPS);
-        if (!dialog.gameObject.activeInHierarchy || dialog.CurrentState != Dialog.State.CompleteAnimation)
-            return;
+            yield return null;
+        if (dialog.CurrentState != Dialog.State.CompleteAnimation)
+            yield break;
         if (!dialog.FlagButtonInh) // This dialog can be closed normally
             dialog.ForceClose();
         else if (VoicePlayer.scriptRequestedButtonPress) // It looks like this dialog is closed by the script on a key press
@@ -714,6 +732,22 @@ public class VoicePlayer : SoundPlayer
     {
         if (!Configuration.VoiceActing.Enabled)
             return;
+
+        List<Action> callbacksToRun = null;
+        lock (pendingCallbacks)
+        {
+            if (pendingCallbacks.Count > 0)
+            {
+                callbacksToRun = new List<Action>(pendingCallbacks);
+                pendingCallbacks.Clear();
+            }
+        }
+
+        if (callbacksToRun != null)
+        {
+            foreach (Action callback in callbacksToRun)
+                callback();
+        }
 
         if (this.upcomingSoundProfile != null)
         {
