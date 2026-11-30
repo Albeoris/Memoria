@@ -136,24 +136,42 @@ namespace SaXAudio
             }
         }
 
-        AudioVoice* activeVoice = SaXAudio::Instance.GetVoice(voiceID);
-        if (!activeVoice || !activeVoice->IsPlaying || !activeVoice->SourceVoice)
+        SaXAudio::Instance.StartDecodedVoice(voiceID);
+    }
+
+    void AudioVoice::StartSourceIfReady()
+    {
+        if (!IsPlaying || !SourceVoice)
             return;
 
         // Sound has been paused while we were waiting
-        if (activeVoice->m_pauseStack > 0)
+        if (m_pauseStack > 0)
             return;
 
-        HRESULT hr = activeVoice->SourceVoice->Start();
+        HRESULT hr = SourceVoice->Start();
         if (FAILED(hr))
         {
-            Log(bankID, voiceID, "[Start] Failed starting", hr);
-            EnqueueRemoveVoice(voiceID);
+            Log(BankID, VoiceID, "[Start] Failed starting", hr);
+            EnqueueRemoveVoice(VoiceID);
         }
         else
         {
-            activeVoice->m_tempFlush = 0;
-            Log(bankID, voiceID, "[Start] Successfully waited for decoded data");
+            m_tempFlush = 0;
+            Log(BankID, VoiceID, "[Start] Successfully waited for decoded data");
+        }
+    }
+
+    void SaXAudio::StartDecodedVoice(const INT32 voiceID)
+    {
+        lock_guard<mutex> lock(m_voiceMutex);
+        auto it = m_voices.find(voiceID);
+        if (it == m_voices.end())
+            return;
+
+        AudioVoice* voice = it->second;
+        if (voice && voice->VoiceID == voiceID)
+        {
+            voice->StartSourceIfReady();
         }
     }
 

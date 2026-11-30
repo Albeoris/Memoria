@@ -112,6 +112,7 @@ namespace SaXAudio
 
         void SetEcho(const INT32 voiceID, const BOOL isBus, const FXECHO_PARAMETERS* params, const FLOAT fade);
         void RemoveEcho(const INT32 voiceID, const BOOL isBus, const FLOAT fade);
+        void StartDecodedVoice(INT32 voiceID);
 
         UINT32 GetVoiceCount(const INT32 bankID = 0, const INT32 busID = 0);
         UINT32 GetBankCount();
