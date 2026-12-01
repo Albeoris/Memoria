@@ -367,7 +367,7 @@ Fix a softlock in Battle n°160 against Abadon (thanks to qrs for the report).</
 </Mod>
 <Mod>
         <Name>IfaMods</Name>
-        <Version>1.1.0</Version>
+        <Version>2.1</Version>
         <Author>Gaddwyn</Author>
         <InstallationPath>IfaMods</InstallationPath>
         <Category>Gameplay</Category>
@@ -377,9 +377,9 @@ Fix a softlock in Battle n°160 against Abadon (thanks to qrs for the report).</
         <Description>Final Fantasy IX à plusieurs : chacun joue sa partie et vous vous voyez en zone et sur la carte du monde. Tchat (onglet Groupe), messages privés, combats en groupe, duels (Tetra Master et combat) avec classement, échanges, chasse au trésor à dos de Choco, Fête de la chasse, quêtes et portail abyssal. Clans avec banque, niveaux, bienfaits, raids de boss et château de clan. Récolte de ressources, maisons et meubles. Fenêtres au style du jeu, jouable au Steam Deck, en français, anglais et polonais. Serveur dédié disponible. Libre de jouer, pas de modification ni de redistribution sans autorisation.
 
 Final Fantasy IX together: everyone plays their own game and you see each other in areas and on the world map. Chat (Group tab), private messages, group battles, duels (Tetra Master and battle) with a ranking, trades, chocobo treasure hunt, Hunting Festival, quests and abyssal portal. Clans with a bank, levels, blessings, boss raids and a clan castle. Resource gathering, houses and furniture. Game-style windows, Steam Deck friendly, in French, English and Polish. Dedicated server available. Free to play, no modification or redistribution without permission.</Description>
-        <PatchNotes>1.1.0 : le mod s'appelle maintenant IfaMods (changez "LifaMods" en "IfaMods" dans FolderNames de Memoria.ini). Traduction polonaise, onglet Groupe du tchat, icône Actions pour écran tactile et Steam Deck, pseudos en combat, château du clan redécoré, nouveau portail de raid dans la cour, sauvegardes plus anciennes sans blocage (l'inventaire de la dernière sauvegarde est rendu), boss du portail abyssal au niveau moyen de l'équipe, nombreuses corrections (duel, Transe en groupe, musique après game over, échelles, T pose). Nécessite CoopServer 1.53.
+        <PatchNotes>2.1 : le mod s'appelle maintenant IfaMods (changez "LifaMods" en "IfaMods" dans FolderNames de Memoria.ini). Traduction polonaise, onglet Groupe du tchat, icône Actions pour écran tactile et Steam Deck, pseudos en combat, château du clan redécoré, nouveau portail de raid dans la cour, sauvegardes plus anciennes sans blocage (l'inventaire de la dernière sauvegarde est rendu), boss du portail abyssal au niveau moyen de l'équipe, nombreuses corrections (duel, Transe en groupe, musique après game over, échelles, T pose). Nécessite CoopServer 1.53.
 
-1.1.0: the mod is now called IfaMods (change "LifaMods" to "IfaMods" in FolderNames of Memoria.ini). Polish translation, Group chat tab, Actions icon for touch screens and Steam Deck, player names in battle, redecorated clan castle, new raid portal in the courtyard, older saves no longer blocked (the latest save's inventory is given back), abyssal portal boss at the party's average level, many fixes (duel, group Trance, music after game over, ladders, T-pose). Requires CoopServer 1.53.</PatchNotes>
+2.1: the mod is now called IfaMods (change "LifaMods" to "IfaMods" in FolderNames of Memoria.ini). Polish translation, Group chat tab, Actions icon for touch screens and Steam Deck, player names in battle, redecorated clan castle, new raid portal in the courtyard, older saves no longer blocked (the latest save's inventory is given back), abyssal portal boss at the party's average level, many fixes (duel, group Trance, music after game over, ladders, T-pose). Requires CoopServer 1.53.</PatchNotes>
 </Mod>
 <Mod>
 	<Name>New Game +</Name>
