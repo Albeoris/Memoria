@@ -82,21 +82,14 @@ namespace Global.Sound.SaXAudio
             lock (bankLock)
             {
                 if (pendingAkbBuffers.TryGetValue(bankID, out akbToFree))
-                {
                     pendingAkbBuffers.Remove(bankID);
-                }
+
                 if (bankData.TryGetValue(bankID, out BankData data) && data.Profile != null)
-                {
-                    if (akbToFree == IntPtr.Zero)
-                        akbToFree = data.Profile.AkbBin;
                     data.Profile.AkbBin = IntPtr.Zero;
-                }
             }
 
             if (akbToFree != IntPtr.Zero)
-            {
                 Marshal.FreeHGlobal(akbToFree);
-            }
         }
 
         public override Int32 SdSoundSystem_AddData(IntPtr akb, SoundProfile profile)
@@ -116,7 +109,7 @@ namespace Global.Sound.SaXAudio
                     Int32 bankID = SaXAudio.BankAddOgg((IntPtr)((Byte*)akb + headerSize), header.ContentSize, s_deleteAkbBinCallback);
                     if (bankID > 0)
                     {
-                        pendingAkbBuffers[bankID] = profile.AkbBin;
+                        pendingAkbBuffers[bankID] = akb;
                         bankData[bankID] = new BankData
                         {
                             Profile = profile,
@@ -150,12 +143,10 @@ namespace Global.Sound.SaXAudio
             foreach (Int32 soundID in keysToRemove)
                 sounds.Remove(soundID);
 
-            lock (bankLock)
-            {
-                bankData.Remove(bankID);
-            }
-
             SaXAudio.BankRemove(bankID);
+            DeleteAkbBin(bankID, IntPtr.Zero);
+            lock (bankLock)
+                bankData.Remove(bankID);
             return 0;
         }
 
