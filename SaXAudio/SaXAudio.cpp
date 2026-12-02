@@ -822,7 +822,7 @@ namespace SaXAudio
             return;
 
         auto effect = LockEffect(voiceID, isBus);
-        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+        if (!effect)
             return;
 
         IXAudio2Voice* voice = effect.voice;
@@ -1033,7 +1033,7 @@ namespace SaXAudio
             return;
 
         auto effect = LockEffect(voiceID, isBus);
-        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+        if (!effect)
             return;
 
         IXAudio2Voice* voice = effect.voice;
@@ -1164,7 +1164,7 @@ namespace SaXAudio
             return;
 
         auto effect = LockEffect(voiceID, isBus);
-        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+        if (!effect)
             return;
 
         IXAudio2Voice* voice = effect.voice;
@@ -1416,7 +1416,6 @@ namespace SaXAudio
                 }
             }
             voice->EffectData = {};
-            voice->Reset();
 
             if (wasPlaying && this->OnFinishedCallback != nullptr)
             {
