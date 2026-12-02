@@ -1,4 +1,5 @@
-﻿using Memoria.Prime;
+﻿using FF9;
+using Memoria.Prime;
 using NCalc;
 using System;
 using System.Collections.Generic;
@@ -15,13 +16,13 @@ namespace Global.Sound.SaXAudio
     {
         private const String FILENAME = "StreamingAssets/Data/Voices/AudioEffects.csv";
 
-        private static Dictionary<Int32, EffectPreset> fieldIDPresets = new Dictionary<Int32, EffectPreset>();
-        private static Dictionary<Int32, EffectPreset> battleIDPresets = new Dictionary<Int32, EffectPreset>();
-        private static Dictionary<Int32, EffectPreset> battleBgIDPresets = new Dictionary<Int32, EffectPreset>();
+        private static Dictionary<Int32, List<EffectPreset>> fieldIDPresets = new Dictionary<Int32, List<EffectPreset>>();
+        private static Dictionary<Int32, List<EffectPreset>> battleIDPresets = new Dictionary<Int32, List<EffectPreset>>();
+        private static Dictionary<Int32, List<EffectPreset>> battleBgIDPresets = new Dictionary<Int32, List<EffectPreset>>();
         private static Dictionary<String, EffectPreset> resourceIDPresets = new Dictionary<String, EffectPreset>();
         private static List<EffectPreset> conditionalPresets = new List<EffectPreset>();
         private static Dictionary<String, EffectPreset> unlistedPresets = new Dictionary<String, EffectPreset>();
-        private static EffectPreset currentPreset = null;
+        private static List<EffectPreset> currentPresets = new List<EffectPreset>();
 
         private static Boolean initialized = false;
         private static FileSystemWatcher watcher = null;
@@ -39,47 +40,76 @@ namespace Global.Sound.SaXAudio
             }).Start();
         }
 
+        public static void Reload()
+        {
+            if (!IsSaXAudio)
+                return;
+
+            lock (battleBgIDPresets)
+            {
+                Init();
+            }
+        }
+
+        private static void AddPresetToDictionary(Dictionary<Int32, List<EffectPreset>> dict, Int32 id, EffectPreset preset)
+        {
+            if (!dict.TryGetValue(id, out List<EffectPreset> list))
+            {
+                list = new List<EffectPreset>();
+                dict[id] = list;
+            }
+            list.Add(preset);
+        }
+
         public static void ApplyFieldEffects(Int32 fieldID)
         {
             if (!IsSaXAudio) return;
 
-            lock (battleBgIDPresets)
-            {
-                if (!initialized) Init();
-            }
-
-            if (fieldIDPresets.TryGetValue(fieldID, out EffectPreset preset) && ApplyPreset(preset))
-            {
-                currentPreset = preset;
-                Log.Message($"[AudioEffectManager] Applied preset '{preset.Name}' to field {fieldID}");
-                return;
-            }
             ResetEffects();
+
+            if (fieldIDPresets.TryGetValue(fieldID, out List<EffectPreset> presets))
+            {
+                foreach (EffectPreset preset in presets)
+                {
+                    if (ApplyPreset(preset))
+                    {
+                        currentPresets.Add(preset);
+                        Log.Message($"[AudioEffectManager] Applied preset '{preset.Name}' to field {fieldID}");
+                    }
+                }
+            }
         }
 
         public static void ApplyBattleEffects(Int32 battleID, Int32 battleBgID)
         {
             if (!IsSaXAudio) return;
 
-            lock (battleBgIDPresets)
-            {
-                if (!initialized) Init();
-            }
-
-            if (battleIDPresets.TryGetValue(battleID, out EffectPreset preset) && ApplyPreset(preset))
-            {
-                currentPreset = preset;
-                Log.Message($"[AudioEffectManager] Applied preset '{preset.Name}' to battle {battleID}");
-                return;
-            }
-
-            if (battleBgIDPresets.TryGetValue(battleBgID, out preset) && ApplyPreset(preset))
-            {
-                currentPreset = preset;
-                Log.Message($"[AudioEffectManager] Applied preset '{preset.Name}' to battle background {battleBgID}");
-                return;
-            }
             ResetEffects();
+
+            if (battleIDPresets.TryGetValue(battleID, out List<EffectPreset> battlePresets))
+            {
+                foreach (EffectPreset preset in battlePresets)
+                {
+                    if (ApplyPreset(preset))
+                    {
+                        currentPresets.Add(preset);
+                        Log.Message($"[AudioEffectManager] Applied preset '{preset.Name}' to battle {battleID}");
+                    }
+                }
+                return;
+            }
+
+            if (battleBgIDPresets.TryGetValue(battleBgID, out List<EffectPreset> bgPresets))
+            {
+                foreach (EffectPreset preset in bgPresets)
+                {
+                    if (ApplyPreset(preset))
+                    {
+                        currentPresets.Add(preset);
+                        Log.Message($"[AudioEffectManager] Applied preset '{preset.Name}' to battle background {battleBgID}");
+                    }
+                }
+            }
         }
 
         public static EffectPreset GetPreset(SoundProfile profile, Int32 bus)
@@ -104,12 +134,16 @@ namespace Global.Sound.SaXAudio
                     return preset;
             }
 
-            // 3. then filter current preset
-            preset = currentPreset;
-            if (preset != null && preset.IsBusInLayers(bus))
+            // 3. then filter current presets
+            for (Int32 i = currentPresets.Count - 1; i >= 0; i--)
             {
-                if (!String.IsNullOrEmpty(preset.Condition) && !EvaluatePresetCondition(profile, preset.CompiledCondition, preset.Name))
-                    return new EffectPreset(); // empty preset because we want to exclude that particular sound
+                preset = currentPresets[i];
+                if (preset != null && preset.IsBusInLayers(bus))
+                {
+                    if (!String.IsNullOrEmpty(preset.Condition) && !EvaluatePresetCondition(profile, preset.CompiledCondition, preset.Name))
+                        return new EffectPreset(); // empty preset because we want to exclude that particular sound
+                    break;
+                }
             }
 
             return null;
@@ -117,33 +151,42 @@ namespace Global.Sound.SaXAudio
 
         public static EffectPreset GetUnlistedPreset(String presetName)
         {
-            if (!IsSaXAudio || !initialized || !unlistedPresets.ContainsKey(presetName)) return null;
+            if (!IsSaXAudio || !initialized)
+                return null;
+
+            if (!unlistedPresets.ContainsKey(presetName))
+                return null;
+
             return unlistedPresets[presetName];
         }
 
         public static EffectPreset FindPreset(String presetName)
         {
-            if (!IsSaXAudio || !initialized) return null;
+            if (!IsSaXAudio || !initialized)
+                return null;
 
             if (unlistedPresets.ContainsKey(presetName))
                 return unlistedPresets[presetName];
 
-            foreach (Int32 key in fieldIDPresets.Keys)
+            foreach (List<EffectPreset> list in fieldIDPresets.Values)
             {
-                if (fieldIDPresets[key].Name == presetName)
-                    return fieldIDPresets[key];
+                foreach (EffectPreset preset in list)
+                    if (preset.Name == presetName)
+                        return preset;
             }
 
-            foreach (Int32 key in battleBgIDPresets.Keys)
+            foreach (List<EffectPreset> list in battleBgIDPresets.Values)
             {
-                if (battleBgIDPresets[key].Name == presetName)
-                    return battleBgIDPresets[key];
+                foreach (EffectPreset preset in list)
+                    if (preset.Name == presetName)
+                        return preset;
             }
 
-            foreach (Int32 key in battleIDPresets.Keys)
+            foreach (List<EffectPreset> list in battleIDPresets.Values)
             {
-                if (battleIDPresets[key].Name == presetName)
-                    return battleIDPresets[key];
+                foreach (EffectPreset preset in list)
+                    if (preset.Name == presetName)
+                        return preset;
             }
 
             foreach (String key in resourceIDPresets.Keys)
@@ -223,6 +266,8 @@ namespace Global.Sound.SaXAudio
         public static void ResetEffects()
         {
             SdLibAPIWithSaXAudio saXAudio = ISdLibAPIProxy.Instance as SdLibAPIWithSaXAudio;
+            currentPresets.Clear();
+
             SaXAudio.RemoveReverb(saXAudio.BusMusic, 0, true);
             SaXAudio.RemoveEq(saXAudio.BusMusic, 0, true);
             SaXAudio.RemoveEcho(saXAudio.BusMusic, 0, true);
@@ -253,59 +298,62 @@ namespace Global.Sound.SaXAudio
             conditionalPresets.Clear();
             unlistedPresets.Clear();
 
+            Dictionary<String, EffectPreset> allPresets = new Dictionary<String, EffectPreset>();
             foreach (AssetManager.AssetFolder folder in AssetManager.FolderLowToHigh)
             {
                 if (folder.TryFindAssetInModOnDisc(FILENAME, out String fullPath))
                 {
-                    var presets = LoadPresets(folder.FolderPath);
-                    foreach (var preset in presets.Values)
-                    {
-                        Boolean listed = false;
-                        if (preset.FieldIDs != null)
-                        {
-                            foreach (Int32 fieldID in preset.FieldIDs)
-                            {
-                                fieldIDPresets[fieldID] = preset;
-                                listed = true;
-                            }
-                        }
-                        if (preset.BattleIDs != null)
-                        {
-                            foreach (Int32 battleID in preset.BattleIDs)
-                            {
-                                battleIDPresets[battleID] = preset;
-                                listed = true;
-                            }
-                        }
-                        if (preset.BattleBgIDs != null)
-                        {
-                            foreach (Int32 battleBgID in preset.BattleBgIDs)
-                            {
-                                battleBgIDPresets[battleBgID] = preset;
-                                listed = true;
-                            }
-                        }
-                        if (preset.ResourceIDs != null)
-                        {
-                            foreach (String resourceID in preset.ResourceIDs)
-                            {
-                                resourceIDPresets[resourceID] = preset;
-                                listed = true;
-                            }
-                        }
+                    foreach (var kvp in LoadPresets(folder.FolderPath))
+                        allPresets[kvp.Key] = kvp.Value;
+                }
+            }
 
-                        if (listed)
-                        {
-                            preset.RemoveIDs();
-                        }
-                        else
-                        {
-                            if (!String.IsNullOrEmpty(preset.Condition))
-                                conditionalPresets.Add(preset);
-                            else
-                                unlistedPresets[preset.Name] = preset;
-                        }
+            foreach (var preset in allPresets.Values)
+            {
+                Boolean listed = false;
+                if (preset.FieldIDs != null)
+                {
+                    foreach (Int32 fieldID in preset.FieldIDs)
+                    {
+                        AddPresetToDictionary(fieldIDPresets, fieldID, preset);
+                        listed = true;
                     }
+                }
+                if (preset.BattleIDs != null)
+                {
+                    foreach (Int32 battleID in preset.BattleIDs)
+                    {
+                        AddPresetToDictionary(battleIDPresets, battleID, preset);
+                        listed = true;
+                    }
+                }
+                if (preset.BattleBgIDs != null)
+                {
+                    foreach (Int32 battleBgID in preset.BattleBgIDs)
+                    {
+                        AddPresetToDictionary(battleBgIDPresets, battleBgID, preset);
+                        listed = true;
+                    }
+                }
+                if (preset.ResourceIDs != null)
+                {
+                    foreach (String resourceID in preset.ResourceIDs)
+                    {
+                        resourceIDPresets[resourceID] = preset;
+                        listed = true;
+                    }
+                }
+
+                if (listed)
+                {
+                    preset.RemoveIDs();
+                }
+                else
+                {
+                    if (!String.IsNullOrEmpty(preset.Condition))
+                        conditionalPresets.Add(preset);
+                    else
+                        unlistedPresets[preset.Name] = preset;
                 }
             }
 
