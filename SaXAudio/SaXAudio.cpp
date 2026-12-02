@@ -214,7 +214,6 @@ namespace SaXAudio
             return true;
 
         StartLogging();
-        StartCallbackWorker([](INT32 voiceID) { SaXAudio::Instance.RemoveVoice(voiceID); });
 
         HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
         switch (hr)
@@ -291,6 +290,7 @@ namespace SaXAudio
 
         // Get details
         masteringVoice->GetVoiceDetails(&m_masterDetails);
+        StartCallbackWorker([](INT32 voiceID) { SaXAudio::Instance.RemoveVoice(voiceID); });
         Log(0, 0, "[Init] Initialization complete. Version: " + version + " Channels: " + to_string(m_masterDetails.InputChannels) + " Sample rate: " + to_string(m_masterDetails.InputSampleRate));
 
         return true;
