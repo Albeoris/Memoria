@@ -356,62 +356,49 @@ namespace SaXAudio
 
     EXPORT BOOL StartAtSample(const INT32 voiceID, const UINT32 sample)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->Start(sample);
-        }
+        
         return false;
     }
 
     EXPORT BOOL StartAtTime(const INT32 voiceID, const FLOAT time)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice && voice->BankData && time >= 0)
-        {
-            UINT32 sample = (UINT32)(time * voice->BankData->sampleRate);
-            return voice->Start(sample);
-        }
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
+            if (voice->BankData && time >= 0)
+            {
+                UINT32 sample = (UINT32)(time * voice->BankData->sampleRate);
+                return voice->Start(sample);
+            }
         return false;
     }
 
     EXPORT BOOL Stop(const INT32 voiceID, const FLOAT fade)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->Stop(fade);
-        }
+
         return false;
     }
 
     EXPORT UINT32 Pause(const INT32 voiceID, const FLOAT fade)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->Pause(fade);
-        }
         return 0;
     }
 
     EXPORT UINT32 Resume(const INT32 voiceID, const FLOAT fade)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->Resume(fade);
-        }
         return 0;
     }
 
     EXPORT UINT32 GetPauseStack(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->GetPauseStack();
-        }
         return 0;
     }
 
@@ -428,8 +415,7 @@ namespace SaXAudio
             return;
         }
 
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
         {
             voice->SetVolume(volume, fade);
         }
@@ -437,38 +423,26 @@ namespace SaXAudio
 
     EXPORT void SetSpeed(const INT32 voiceID, const FLOAT speed, const FLOAT fade)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             voice->SetSpeed(speed, fade);
-        }
     }
 
     EXPORT void SetPanning(const INT32 voiceID, const FLOAT panning, const FLOAT fade)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             voice->SetPanning(panning, fade);
-        }
     }
 
     EXPORT void SetLooping(const INT32 voiceID, const BOOL looping)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             voice->SetLooping(looping);
-        }
     }
 
     EXPORT void SetLoopPoints(const INT32 voiceID, const UINT32 start, const UINT32 end)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             voice->ChangeLoopPoints(start, end);
-        }
     }
 
     EXPORT FLOAT GetMasterVolume()
@@ -478,61 +452,49 @@ namespace SaXAudio
 
     EXPORT FLOAT GetVolume(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->Volume;
-        }
+
         return 1.0f;
     }
 
     EXPORT FLOAT GetSpeed(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->Speed;
-        }
+
         return 1.0f;
     }
 
     EXPORT FLOAT GetPanning(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->Panning;
-        }
+
         return 0.0f;
     }
 
     EXPORT BOOL GetLooping(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->Looping;
-        }
+
         return false;
     }
 
     EXPORT UINT32 GetLoopStart(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->LoopStart;
-        }
+
         return 0;
     }
 
     EXPORT UINT32 GetLoopEnd(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->LoopEnd;
-        }
+
         return 0;
     }
 
@@ -568,61 +530,54 @@ namespace SaXAudio
 
     EXPORT UINT32 GetPositionSample(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice)
-        {
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
             return voice->GetPosition();
-        }
+
         return 0;
     }
 
     EXPORT FLOAT GetPositionTime(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice && voice->BankData)
-        {
-            return (FLOAT)voice->GetPosition() / voice->BankData->sampleRate;
-        }
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
+            if (voice->BankData)
+                return (FLOAT)voice->GetPosition() / voice->BankData->sampleRate;
+
         return 0.0f;
     }
 
     EXPORT UINT32 GetTotalSample(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice && voice->BankData)
-        {
-            return voice->BankData->totalSamples;
-        }
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
+            if (voice->BankData)
+                return voice->BankData->totalSamples;
+
         return 0;
     }
 
     EXPORT FLOAT GetTotalTime(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice && voice->BankData)
-        {
-            return (FLOAT)voice->BankData->totalSamples / voice->BankData->sampleRate;
-        }
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
+            if (voice->BankData)
+                return (FLOAT)voice->BankData->totalSamples / voice->BankData->sampleRate;
+
         return 0.0f;
     }
 
     EXPORT UINT32 GetSampleRate(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice && voice->BankData)
-        {
-            return voice->BankData->sampleRate;
-        }
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
+            if (voice->BankData)
+                return voice->BankData->sampleRate;
+
         return 0;
     }
 
     EXPORT UINT32 GetChannelCount(const INT32 voiceID)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-        if (voice && voice->BankData)
-        {
-            return voice->BankData->channels;
-        }
+        if (auto voice = SaXAudio::Instance.LockVoice(voiceID))
+            if (voice->BankData)
+                return voice->BankData->channels;
+
         return 0;
     }
 
