@@ -28,6 +28,34 @@
 
 namespace SaXAudio
 {
+    struct LockedVoice
+    {
+        unique_lock<mutex> lock;
+        AudioVoice* voice = nullptr;
+
+        LockedVoice() = default;
+        LockedVoice(unique_lock<mutex>&& l, AudioVoice* v) : lock(move(l)), voice(v) {}
+        LockedVoice(LockedVoice&&) = default;
+        LockedVoice& operator=(LockedVoice&&) = default;
+
+        AudioVoice* operator->() const { return voice; }
+        explicit operator bool() const { return voice != nullptr; }
+    };
+
+    struct LockedEffect
+    {
+        unique_lock<mutex> lock;
+        IXAudio2Voice* voice = nullptr;
+        EffectData* data = nullptr;
+
+        LockedEffect() = default;
+        LockedEffect(unique_lock<mutex>&& l, IXAudio2Voice* v, EffectData* d) : lock(move(l)), voice(v), data(d) {}
+        LockedEffect(LockedEffect&&) = default;
+        LockedEffect& operator=(LockedEffect&&) = default;
+
+        explicit operator bool() const { return voice != nullptr && data != nullptr; }
+    };
+
     class SaXAudio
     {
         friend class AudioVoice;
@@ -103,6 +131,8 @@ namespace SaXAudio
 
         AudioVoice* CreateVoice(const INT32 bankID, const INT32 busID = 0);
         AudioVoice* GetVoice(const INT32 voiceID);
+        LockedVoice LockVoice(const INT32 voiceID);
+        LockedEffect LockEffect(const INT32 voiceID, const BOOL isBus);
 
         void SetReverb(const INT32 voiceID, const BOOL isBus, const XAUDIO2FX_REVERB_PARAMETERS* params, const FLOAT fade);
         void RemoveReverb(const INT32 voiceID, const BOOL isBus, const FLOAT fade);
@@ -112,7 +142,7 @@ namespace SaXAudio
 
         void SetEcho(const INT32 voiceID, const BOOL isBus, const FXECHO_PARAMETERS* params, const FLOAT fade);
         void RemoveEcho(const INT32 voiceID, const BOOL isBus, const FLOAT fade);
-        void StartDecodedVoice(INT32 voiceID);
+        void StartDecodedVoice(const INT32 voiceID);
 
         UINT32 GetVoiceCount(const INT32 bankID = 0, const INT32 busID = 0);
         UINT32 GetBankCount();

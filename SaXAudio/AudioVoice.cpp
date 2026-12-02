@@ -163,16 +163,8 @@ namespace SaXAudio
 
     void SaXAudio::StartDecodedVoice(const INT32 voiceID)
     {
-        lock_guard<mutex> lock(m_voiceMutex);
-        auto it = m_voices.find(voiceID);
-        if (it == m_voices.end())
-            return;
-
-        AudioVoice* voice = it->second;
-        if (voice && voice->VoiceID == voiceID)
-        {
+        if (auto voice = LockVoice(voiceID))
             voice->StartSourceIfReady();
-        }
     }
 
     BOOL AudioVoice::Stop(const FLOAT fade)
@@ -594,8 +586,9 @@ namespace SaXAudio
 
     void AudioVoice::OnFadeVolume(INT64 voiceID, UINT32 count, FLOAT* newValues, BOOL hasFinished)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice((INT32)voiceID);
-        if (!voice) return;
+        auto voice = SaXAudio::Instance.LockVoice((INT32)voiceID);
+        if (!voice)
+            return;
 
         IXAudio2SourceVoice* sourceVoice = voice->SourceVoice;
         if (!sourceVoice) return;
@@ -640,8 +633,9 @@ namespace SaXAudio
 
     void AudioVoice::OnFadeSpeed(INT64 voiceID, UINT32 count, FLOAT* newValues, BOOL hasFinished)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice((INT32)voiceID);
-        if (!voice) return;
+        auto voice = SaXAudio::Instance.LockVoice((INT32)voiceID);
+        if (!voice)
+            return;
 
         IXAudio2SourceVoice* sourceVoice = voice->SourceVoice;
         if (!sourceVoice) return;
@@ -655,8 +649,9 @@ namespace SaXAudio
 
     void AudioVoice::OnFadePanning(INT64 voiceID, UINT32 count, FLOAT* newValues, BOOL hasFinished)
     {
-        AudioVoice* voice = SaXAudio::Instance.GetVoice((INT32)voiceID);
-        if (!voice || !voice->SourceVoice) return;
+        auto voice = SaXAudio::Instance.LockVoice((INT32)voiceID);
+        if (!voice)
+            return;
 
         voice->Panning = newValues[0];
         voice->SetOutputMatrix(newValues[0]);

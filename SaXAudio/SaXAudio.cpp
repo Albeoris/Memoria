@@ -402,8 +402,7 @@ namespace SaXAudio
         if (!m_XAudio)
             return;
 
-        AudioVoice* voice = GetVoice(voiceID);
-        if (voice)
+        if (auto voice = LockVoice(voiceID))
         {
             voice->IsProtected = true;
             if (voice->IsPlaying)
@@ -779,23 +778,41 @@ namespace SaXAudio
         return voice;
     }
 
-    inline void GetEffectData(INT32 voiceID, BOOL isBus, IXAudio2Voice** sourceVoice, EffectData** data)
+    LockedVoice SaXAudio::LockVoice(const INT32 voiceID)
     {
+        if (!m_XAudio)
+            return LockedVoice();
+
+        unique_lock<mutex> lock(m_voiceMutex);
+        auto it = m_voices.find(voiceID);
+        if (it == m_voices.end() || !it->second)
+            return LockedVoice();
+
+        return LockedVoice(move(lock), it->second);
+    }
+
+    LockedEffect SaXAudio::LockEffect(const INT32 voiceID, const BOOL isBus)
+    {
+        if (!m_XAudio)
+            return LockedEffect();
+
         if (isBus)
         {
-            BusData* bus = SaXAudio::Instance.GetBus(voiceID);
-            if (!bus || !bus->voice) return;
+            unique_lock<mutex> lock(m_busMutex);
+            BusData* bus = GetEntry(bus, m_buses, voiceID);
+            if (!bus || !bus->voice)
+                return LockedEffect();
 
-            *data = bus;
-            *sourceVoice = bus->voice;
+            return LockedEffect(move(lock), bus->voice, bus);
         }
         else
         {
-            AudioVoice* voice = SaXAudio::Instance.GetVoice(voiceID);
-            if (!voice || !voice->SourceVoice) return;
+            unique_lock<mutex> lock(m_voiceMutex);
+            auto it = m_voices.find(voiceID);
+            if (it == m_voices.end() || !it->second || !it->second->SourceVoice)
+                return LockedEffect();
 
-            *data = &voice->EffectData;
-            *sourceVoice = voice->SourceVoice;
+            return LockedEffect(move(lock), it->second->SourceVoice, &it->second->EffectData);
         }
     }
 
@@ -804,10 +821,15 @@ namespace SaXAudio
         if (!m_XAudio)
             return;
 
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
+        auto effect = LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        IXAudio2Voice* voice = effect.voice;
+        EffectData* data = effect.data;
+
+        if (!voice)
+            return;
 
         if (!data->effectChain.pEffectDescriptors)
         {
@@ -931,10 +953,15 @@ namespace SaXAudio
         if (!m_XAudio)
             return;
 
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
+        auto effect = LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        IXAudio2Voice* voice = effect.voice;
+        EffectData* data = effect.data;
+
+        if (!voice)
+            return;
 
         if (fade <= 0)
         {
@@ -1005,10 +1032,15 @@ namespace SaXAudio
         if (!m_XAudio)
             return;
 
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
+        auto effect = LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        IXAudio2Voice* voice = effect.voice;
+        EffectData* data = effect.data;
+
+        if (!voice)
+            return;
 
         if (!data->effectChain.pEffectDescriptors)
         {
@@ -1073,10 +1105,15 @@ namespace SaXAudio
         if (!m_XAudio)
             return;
 
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
+        auto effect = LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        IXAudio2Voice* voice = effect.voice;
+        EffectData* data = effect.data;
+
+        if (!voice)
+            return;
 
         if (fade <= 0)
         {
@@ -1126,10 +1163,15 @@ namespace SaXAudio
         if (!m_XAudio)
             return;
 
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
+        auto effect = LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        IXAudio2Voice* voice = effect.voice;
+        EffectData* data = effect.data;
+
+        if (!voice)
+            return;
 
         if (!data->effectChain.pEffectDescriptors)
         {
@@ -1190,10 +1232,15 @@ namespace SaXAudio
         if (!m_XAudio)
             return;
 
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
+        auto effect = LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        IXAudio2Voice* voice = effect.voice;
+        EffectData* data = effect.data;
+
+        if (!voice)
+            return;
 
         if (fade <= 0)
         {
@@ -1352,7 +1399,13 @@ namespace SaXAudio
 
             // Stop active fades before destroying the XAudio2 voice
             IXAudio2SourceVoice* sourceVoice = voice->SourceVoice;
-            voice->SourceVoice = nullptr;
+            voice->Reset();
+
+            if (sourceVoice)
+            {
+                Log(bankID, voiceID, "[RemoveVoice] Stopping voice");
+                sourceVoice->DestroyVoice();
+            }
 
             for (UINT32 i = 0; i < 3; i++)
             {
@@ -1362,16 +1415,8 @@ namespace SaXAudio
                     voice->EffectData.descriptors[i].pEffect = nullptr;
                 }
             }
-            voice->EffectData.effectChain.pEffectDescriptors = nullptr;
-            voice->EffectData.effectChain.EffectCount = 0;
-
+            voice->EffectData = {};
             voice->Reset();
-
-            if (sourceVoice)
-            {
-                Log(bankID, voiceID, "[RemoveVoice] Stopping voice");
-                sourceVoice->DestroyVoice();
-            }
 
             if (wasPlaying && this->OnFinishedCallback != nullptr)
             {
@@ -1443,10 +1488,15 @@ namespace SaXAudio
         BOOL isBus = context < 0;
         INT32 voiceID = isBus ? -(INT32)context : (INT32)context;
 
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
+        auto effect = Instance.LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            
+            return;
+        IXAudio2Voice* voice = effect.voice;
+        EffectData* data = effect.data;
+
+        if (!voice)
+            return;
 
         INT32 i = 0;
         data->reverb.WetDryMix = newValues[i++];
@@ -1482,21 +1532,19 @@ namespace SaXAudio
 
     void SaXAudio::OnFadeReverbDisable(INT64 context, UINT32 count, FLOAT* newValues, BOOL hasFinished)
     {
-        BOOL isBus = context < 0;
-        INT32 voiceID = isBus ? -(INT32)context : (INT32)context;
-
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
-
-        if (hasFinished)
+        if (!hasFinished)
         {
-            voice->DisableEffect(CHAIN_REVERB);
+            OnFadeReverb(context, count, newValues, hasFinished);
             return;
         }
 
-        OnFadeReverb(context, count, newValues, hasFinished);
+        BOOL isBus = context < 0;
+        INT32 voiceID = isBus ? -(INT32)context : (INT32)context;
+        auto effect = Instance.LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        effect.voice->DisableEffect(CHAIN_REVERB);
     }
 
     void SaXAudio::OnFadeEq(INT64 context, UINT32 count, FLOAT* newValues, BOOL hasFinished)
@@ -1504,10 +1552,15 @@ namespace SaXAudio
         BOOL isBus = context < 0;
         INT32 voiceID = isBus ? -(INT32)context : (INT32)context;
 
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
+        auto effect = Instance.LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        IXAudio2Voice* voice = effect.voice;
+        EffectData* data = effect.data;
+
+        if (!voice)
+            return;
 
         INT32 i = 0;
         data->eq.FrequencyCenter0 = newValues[i++];
@@ -1532,21 +1585,19 @@ namespace SaXAudio
 
     void SaXAudio::OnFadeEqDisable(INT64 context, UINT32 count, FLOAT* newValues, BOOL hasFinished)
     {
-        BOOL isBus = context < 0;
-        INT32 voiceID = isBus ? -(INT32)context : (INT32)context;
-
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
-
-        if (hasFinished)
+        if (!hasFinished)
         {
-            voice->DisableEffect(CHAIN_EQ);
+            OnFadeEq(context, count, newValues, hasFinished);
             return;
         }
 
-        OnFadeEq(context, count, newValues, hasFinished);
+        BOOL isBus = context < 0;
+        INT32 voiceID = isBus ? -(INT32)context : (INT32)context;
+        auto effect = Instance.LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        effect.voice->DisableEffect(CHAIN_EQ);
     }
 
     void SaXAudio::OnFadeEcho(INT64 context, UINT32 count, FLOAT* newValues, BOOL hasFinished)
@@ -1554,10 +1605,15 @@ namespace SaXAudio
         BOOL isBus = context < 0;
         INT32 voiceID = isBus ? -(INT32)context : (INT32)context;
 
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
+        auto effect = Instance.LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        IXAudio2Voice* voice = effect.voice;
+        EffectData* data = effect.data;
+
+        if (!voice)
+            return;
 
         INT32 i = 0;
         data->echo.WetDryMix = newValues[i++];
@@ -1573,20 +1629,18 @@ namespace SaXAudio
 
     void SaXAudio::OnFadeEchoDisable(INT64 context, UINT32 count, FLOAT* newValues, BOOL hasFinished)
     {
-        BOOL isBus = context < 0;
-        INT32 voiceID = isBus ? -(INT32)context : (INT32)context;
-
-        IXAudio2Voice* voice = nullptr;
-        EffectData* data = nullptr;
-        GetEffectData(voiceID, isBus, &voice, &data);
-        if (!voice) return;
-
-        if (hasFinished)
+        if (!hasFinished)
         {
-            voice->DisableEffect(CHAIN_ECHO);
+            OnFadeEcho(context, count, newValues, hasFinished);
             return;
         }
 
-        OnFadeEcho(context, count, newValues, hasFinished);
+        BOOL isBus = context < 0;
+        INT32 voiceID = isBus ? -(INT32)context : (INT32)context;
+        auto effect = Instance.LockEffect(voiceID, isBus);
+        if (!effect || !effect.data->effectChain.pEffectDescriptors)
+            return;
+
+        effect.voice->DisableEffect(CHAIN_ECHO);
     }
 }
