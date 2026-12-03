@@ -271,7 +271,7 @@ public class SaveLoadUI : UIScene
 
     public override Boolean OnKeyLeftBumper(GameObject go)
     {
-        if (this.IsRenaming)
+        if (this.IsRenaming || ButtonGroupState.ActiveGroup != SaveLoadUI.SlotGroupButton)
             return false;
 
         if (base.OnKeyLeftBumper(go))
@@ -282,7 +282,7 @@ public class SaveLoadUI : UIScene
 
     public override Boolean OnKeyRightBumper(GameObject go)
     {
-        if (this.IsRenaming)
+        if (this.IsRenaming || ButtonGroupState.ActiveGroup != SaveLoadUI.SlotGroupButton)
             return false;
 
         if (base.OnKeyLeftBumper(go))
