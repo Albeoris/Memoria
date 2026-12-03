@@ -1283,12 +1283,12 @@ public class JsonParser : ISharedDataParser
                             SupportAbility sa = (SupportAbility)playerClass["sa_extended"][j].AsInt;
                             if (!ff9abil._FF9Abil_SaData.ContainsKey(sa)) // Check if SA exist in _FF9Abil_SaData.
                             {
-                                Log.Message($"[WARNING] {player.Name} can't use SA:{sa} anymore... => Didn't exist anymore.");
+                                Log.Warning($"[JsonParser] {player.Name} can't use SA:{sa} anymore... => Didn't exist anymore.");
                                 saRemoved = true;
                             }
                             else if (ff9abil.FF9Abil_GetIndex(player, ff9abil.GetAbilityIdFromSupportAbility(sa)) < 0) // Disable SA if the player didn't have access anymore.
                             {
-                                Log.Message($"[WARNING] {player.Name} can't learn SA:{sa} anymore... => It's now disabled.");
+                                Log.Warning($"[JsonParser] {player.Name} can't learn SA:{sa} anymore... => It's now disabled.");
                                 saRemoved = true;
                             }
                             else
