@@ -125,16 +125,19 @@ public class PLAYER
     }
 
     public String NameTag => $"[{FFIXTextTag.CharacterNameTags.GetKey(Index)}]";
-    public String Name
+    public String StoredName // To keep the right name even if the player has disabled name choice in the configuration (check JsonParser.ParseCommonDataToJson)
     {
         get
         {
             if (String.IsNullOrEmpty(_name))
                 _name = FF9TextTool.CharacterDefaultName(info.slot_no);
-            if (Configuration.Hacks.DisableNameChoice == 2)
-                return FF9TextTool.CharacterDefaultName(info.slot_no);
             return _name;
         }
+    }
+
+    public String Name
+    {
+        get => Configuration.Hacks.DisableNameChoice == 2 ? FF9TextTool.CharacterDefaultName(info.slot_no) : StoredName;
         set => _name = value;
     }
 

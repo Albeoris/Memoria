@@ -788,7 +788,7 @@ public class JsonParser : ISharedDataParser
         {
             PLAYER p = playerArray[i];
             JSONClass playerClass = new JSONClass();
-            playerClass.Add("name", p.Name);
+            playerClass.Add("name", p.StoredName);
             playerClass.Add("category", p.category.ToString());
             playerClass.Add("level", p.level.ToString());
             playerClass.Add("exp", p.exp.ToString());
