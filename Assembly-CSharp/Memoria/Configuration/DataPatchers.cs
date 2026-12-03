@@ -528,7 +528,7 @@ namespace Memoria
                             else if (add)
                                 PartySettingUI.AddCharacterForParty.Add((CharacterId)charId);
                             else if (remove)
-                                PartySettingUI.AddCharacterForParty.Remove((CharacterId)charId);
+                                PartySettingUI.RemoveCharacterForParty.Remove((CharacterId)charId);
                         }
                     }
                 }
