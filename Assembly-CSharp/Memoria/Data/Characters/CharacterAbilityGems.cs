@@ -96,7 +96,7 @@ namespace Memoria.Data
         public Boolean EnableAsMonsterTransform = false;
         public Boolean EnableAsEnemy = false;
 
-        public void TriggerSpecialSA(PLAYER play)
+        public void TriggerSpecialSA(PLAYER play, Boolean isPreview = false)
         {
             for (Int32 i = 0; i < PermanentEffect.Count; i++)
             {
@@ -135,7 +135,8 @@ namespace Memoria.Data
                             {
                                 if (!play.saBanish.Contains(sa))
                                 {
-                                    ff9abil.DisableHierarchyFromSA(play, sa);
+                                    if (!isPreview)
+                                        ff9abil.DisableHierarchyFromSA(play, sa);
                                     play.saBanish.Add(sa);
                                 }
                             }

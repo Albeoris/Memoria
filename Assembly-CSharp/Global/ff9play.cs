@@ -260,8 +260,12 @@ public static class ff9play
         FF9Play_UpdateSA(play);
     }
 
-    public static void FF9Play_Update(PLAYER play)
+    public static void FF9Play_Update(PLAYER play, Boolean IsPreview = false)
     {
+        uint PlayGemsPreview = 0;
+        if (IsPreview)
+            PlayGemsPreview = play.cur.capa;
+
         play.max.hp = play.basis.max_hp;
         play.max.mp = play.basis.max_mp;
         play.max.capa = play.basis.max_capa;
@@ -316,44 +320,69 @@ public static class ff9play
         play.maxDamageLimit = ff9play.FF9PLAY_DAMAGE_MAX;
         play.maxMpDamageLimit = ff9play.FF9PLAY_MPDAMAGE_MAX;
 
-        FF9Play_SAFeature_Update(play);
+        FF9Play_SAFeature_Update(play, IsPreview);
 
-        foreach (SupportingAbilityFeature saFeature in ff9abil.GetEnabledSA(play))
+        foreach (SupportingAbilityFeature saFeature in ff9abil.GetEnabledSA(play, IsPreview))
             saFeature.TriggerOnEnable(play);
 
-        ff9abil.CalculateGemsPlayer(play);
+        play.saPreview.Clear();
+
+        if (IsPreview)
+            play.cur.capa = PlayGemsPreview;
+        else
+            ff9abil.CalculateGemsPlayer(play);
 
         if (play.max.hp > play.maxHpLimit)
             play.max.hp = play.maxHpLimit;
         if (play.max.mp > play.maxMpLimit)
             play.max.mp = play.maxMpLimit;
-        if (play.cur.hp > play.max.hp)
-            play.cur.hp = play.max.hp;
-        if (play.cur.mp > play.max.mp)
-            play.cur.mp = play.max.mp;
+        if (!IsPreview) // Prevent an issue if an item reduces HP or MP Max when previewing => The game will removes some CurrentHP/MP if it's the case.
+        {
+            if (play.cur.hp > play.max.hp)
+                play.cur.hp = play.max.hp;
+            if (play.cur.mp > play.max.mp)
+                play.cur.mp = play.max.mp;
+        }
     }
 
-    public static void FF9Play_SAFeature_Update(PLAYER play)
+    public static void FF9Play_SAFeature_Update(PLAYER play, Boolean IsPreview = false)
     {
-        HashSet<SupportAbility> OldSAForced = new HashSet<SupportAbility>();
-        foreach (SupportAbility OldSA in play.saForced)
-            OldSAForced.Add(OldSA);
+        HashSet<SupportAbility> OldSAForced = new HashSet<SupportAbility>(play.saForced);
 
         play.saForced.Clear();
         play.saBanish.Clear();
         play.saHidden.Clear();
+        play.saPreview.Clear();
 
         foreach (SupportingAbilityFeature saFeature in ff9abil.GetEnabledGlobalSA(play))
-            saFeature.TriggerSpecialSA(play);
+            saFeature.TriggerSpecialSA(play, IsPreview);
 
-        foreach (SupportAbility SaForcedToReset in OldSAForced)
-            if (!play.saForced.Contains(SaForcedToReset))
-                ff9abil.DisableAllHierarchyFromSA(play, SaForcedToReset);
+        if (IsPreview)
+        {
+            foreach (SupportAbility Sa in play.saExtended)
+                play.saPreview.Add(Sa);
+            foreach (SupportAbility SaForced in play.saForced)
+                play.saPreview.Add(SaForced);
+            foreach (SupportAbility SaBanish in play.saBanish)
+                foreach (SupportAbility SAtoBanish in ff9abil.GetHierarchyFromAnySA(SaBanish))
+                    play.saPreview.Remove(SAtoBanish);
+            foreach (SupportAbility SaForcedToReset in OldSAForced)
+                if (!play.saForced.Contains(SaForcedToReset))
+                    foreach (SupportAbility SAtoReset in ff9abil.GetHierarchyFromAnySA(SaForcedToReset))
+                        play.saPreview.Remove(SAtoReset);
+        }
+        else
+        {
+            foreach (SupportAbility SaForcedToReset in OldSAForced)
+                if (!play.saForced.Contains(SaForcedToReset))
+                    ff9abil.DisableAllHierarchyFromSA(play, SaForcedToReset);
 
-        foreach (SupportAbility SaBanish in play.saBanish)
-            ff9abil.FF9Abil_SetEnableSA(play, SaBanish, false);
-        foreach (SupportAbility SaForced in play.saForced)
-            ff9abil.FF9Abil_SetEnableSA(play, SaForced, true);
+            foreach (SupportAbility SaBanish in play.saBanish)
+                ff9abil.FF9Abil_SetEnableSA(play, SaBanish, false);
+            foreach (SupportAbility SaForced in play.saForced)
+                if (!ff9abil.FF9Abil_IsEnableSA(play, SaForced))
+                    ff9abil.FF9Abil_SetEnableSA(play, SaForced, true);
+        }
     }
 
     public static CharacterId CharacterOldIndexToID(CharacterOldIndex characterIndex)
