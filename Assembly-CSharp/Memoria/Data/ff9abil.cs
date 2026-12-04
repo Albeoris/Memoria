@@ -318,16 +318,6 @@ namespace FF9
             return _FF9Abil_SaData[baseAbil].GemsCount;
         }
 
-        public static Boolean PlayerHasSAinData(PLAYER player, SupportAbility baseAbil)
-        {
-            CharacterAbility[] charAbil = _FF9Abil_PaData[player.PresetId];
-
-            if (charAbil.Any(abil => abil.IsPassive && abil.PassiveId == baseAbil))
-                return true;
-
-            return false;
-        }
-
         // The followings are also used by CsvParser and CsvWriter, so any change of behaviour should be reflected there as well
         public static Boolean IsAbilityActive(Int32 abilId)
         {
