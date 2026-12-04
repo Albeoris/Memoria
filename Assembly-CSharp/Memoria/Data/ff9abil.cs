@@ -83,8 +83,11 @@ namespace FF9
             return result;
         }
 
-        public static List<SupportingAbilityFeature> GetEnabledSA(PLAYER player)
+        public static List<SupportingAbilityFeature> GetEnabledSA(PLAYER player, Boolean isPreview = false)
         {
+            if (isPreview)
+                return GetEnabledSA(player.saPreview);
+
             return GetEnabledSA(player.saExtended);
         }
 
@@ -281,7 +284,10 @@ namespace FF9
             }
 
             if (notEnoughGemsLog.Count > 0)
+            {
+                FF9Sfx.FF9SFX_Play(1043);
                 Log.Message($"[CalculateGemsPlayer] Not enough gems for {player.Name}, these SA are removed => {String.Join(", ", notEnoughGemsLog.ToArray())}");
+            }
         }
 
         public static Int32 GetBoostedAbilityMaxLevel(PLAYER player, SupportAbility baseAbil)
@@ -310,6 +316,16 @@ namespace FF9
             if (player.saForced.Contains(baseAbil))
                 return 0;
             return _FF9Abil_SaData[baseAbil].GemsCount;
+        }
+
+        public static Boolean PlayerHasSAinData(PLAYER player, SupportAbility baseAbil)
+        {
+            CharacterAbility[] charAbil = _FF9Abil_PaData[player.PresetId];
+
+            if (charAbil.Any(abil => abil.IsPassive && abil.PassiveId == baseAbil))
+                return true;
+
+            return false;
         }
 
         // The followings are also used by CsvParser and CsvWriter, so any change of behaviour should be reflected there as well
