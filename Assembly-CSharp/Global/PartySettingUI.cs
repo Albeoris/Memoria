@@ -540,16 +540,22 @@ public class PartySettingUI : UIScene
 
         List<CharacterId> selectList = new List<CharacterId>();
         if (ForcedParty.Count > 0)
+        {
             foreach (CharacterId forcedchar in ForcedParty)
                 if (FF9StateSystem.Common.FF9.GetPlayer(forcedchar) != null)
                     selectList.Add(forcedchar);
+        }
         else if (AddCharacterForParty.Count > 0)
+        {
             foreach (PLAYER p in FF9StateSystem.Common.FF9.PlayerList)
                 if (FF9StateSystem.Common.FF9.GetPlayer(p.info.slot_no) != null && (Configuration.Hacks.AllCharactersAvailable >= 1 || AddCharacterForParty.Contains(p.info.slot_no) || p.info.party != 0))
                     selectList.Add(p.info.slot_no);
+        }
         else if (Configuration.Hacks.AllCharactersAvailable >= 1)
+        {
             foreach (PLAYER p in FF9StateSystem.Common.FF9.PlayerList)
                 selectList.Add(p.info.slot_no);
+        }
 
         if (RemoveCharacterForParty.Count > 0)
         {
