@@ -404,7 +404,7 @@ namespace NCalc
                 else if (name == "CanLearnAbility" && args.Parameters.Length == 1)
                 {
                     Int32 aaId = (Int32)NCalcUtility.ConvertNCalcResult(args.Parameters[0].Evaluate(), (Int32)BattleAbilityId.Void);
-                    args.Result = ff9abil.FF9Abil_GetIndex(play, ff9abil.GetAbilityIdFromActiveAbility((BattleAbilityId)saId)) >= 0;
+                    args.Result = ff9abil.FF9Abil_GetIndex(play, ff9abil.GetAbilityIdFromActiveAbility((BattleAbilityId)aaId)) >= 0;
                 }
                 else if (name == "CanLearnSupport" && args.Parameters.Length == 1)
                 {
@@ -537,7 +537,7 @@ namespace NCalc
                 else if (name == prefix + "CanLearnAbility" && args.Parameters.Length == 1)
                 {
                     Int32 aaId = (Int32)NCalcUtility.ConvertNCalcResult(args.Parameters[0].Evaluate(), (Int32)BattleAbilityId.Void);
-                    args.Result = unit.IsPlayer ? ff9abil.FF9Abil_GetIndex(unit.Player, ff9abil.GetAbilityIdFromActiveAbility((BattleAbilityId)saId)) >= 0 : false;
+                    args.Result = unit.IsPlayer ? ff9abil.FF9Abil_GetIndex(unit.Player, ff9abil.GetAbilityIdFromActiveAbility((BattleAbilityId)aaId)) >= 0 : false;
                 }
                 else if (name == prefix + "CanLearnSupport" && args.Parameters.Length == 1)
                 {
