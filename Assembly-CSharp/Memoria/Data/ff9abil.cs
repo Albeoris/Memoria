@@ -83,8 +83,11 @@ namespace FF9
             return result;
         }
 
-        public static List<SupportingAbilityFeature> GetEnabledSA(PLAYER player)
+        public static List<SupportingAbilityFeature> GetEnabledSA(PLAYER player, Boolean isPreview = false)
         {
+            if (isPreview)
+                return GetEnabledSA(player.saPreview);
+
             return GetEnabledSA(player.saExtended);
         }
 
@@ -281,7 +284,10 @@ namespace FF9
             }
 
             if (notEnoughGemsLog.Count > 0)
+            {
+                FF9Sfx.FF9SFX_Play(1043);
                 Log.Message($"[CalculateGemsPlayer] Not enough gems for {player.Name}, these SA are removed => {String.Join(", ", notEnoughGemsLog.ToArray())}");
+            }
         }
 
         public static Int32 GetBoostedAbilityMaxLevel(PLAYER player, SupportAbility baseAbil)
