@@ -511,7 +511,7 @@ public class SharedDataBytesStorage : ISharedDataStorage
             {
                 previewInfo = new SharedDataPreviewCharacterInfo();
                 previewInfo.SerialID = (Int32)player.info.serial_no;
-                previewInfo.Name = FF9TextTool.RemoveOpCode(player.Name);
+                previewInfo.Name = FF9TextTool.RemoveOpCode(player.StoredName);
                 previewInfo.Level = player.level;
             }
             sharedDataPreviewSlot.CharacterInfoList.Add(previewInfo);
