@@ -1281,12 +1281,12 @@ public class JsonParser : ISharedDataParser
                         for (Int32 j = 0; j < playerClass["sa_extended"].Count; j++)
                         {
                             SupportAbility sa = (SupportAbility)playerClass["sa_extended"][j].AsInt;
-                            if (!ff9abil._FF9Abil_SaData.ContainsKey(sa)) // Check if SA exist in _FF9Abil_SaData.
+                            if (!ff9abil._FF9Abil_SaData.ContainsKey(sa)) // Check if SA exists in _FF9Abil_SaData
                             {
-                                Log.Warning($"[JsonParser] {player.Name} can't use SA:{sa} anymore... => Didn't exist anymore.");
+                                Log.Warning($"[JsonParser] {player.Name} can't use SA:{sa} anymore... => Doesn't exist anymore.");
                                 saRemoved = true;
                             }
-                            else if (ff9abil.FF9Abil_GetIndex(player, ff9abil.GetAbilityIdFromSupportAbility(sa)) < 0) // Disable SA if the player didn't have access anymore.
+                            else if (ff9abil.FF9Abil_GetIndex(player, ff9abil.GetAbilityIdFromSupportAbility(sa)) < 0) // Disable SA if the player doesn't have access anymore
                             {
                                 Log.Warning($"[JsonParser] {player.Name} can't learn SA:{sa} anymore... => It's now disabled.");
                                 saRemoved = true;
@@ -1299,10 +1299,10 @@ public class JsonParser : ISharedDataParser
 
                         if (saRemoved)
                         {
-                            UInt32 gems_usedbySA = 0;
+                            UInt32 gemRecount = 0;
                             foreach (SupportAbility sa in player.saExtended)
-                                gems_usedbySA += (UInt32)ff9abil._FF9Abil_SaData[sa].GemsCount;
-                            player.cur.capa = (gems_usedbySA <= player.max.capa) ? player.max.capa - gems_usedbySA : 0;
+                                gemRecount += (UInt32)ff9abil._FF9Abil_SaData[sa].GemsCount;
+                            player.cur.capa = (gemRecount <= player.max.capa) ? player.max.capa - gemRecount : 0;
                         }
                     }
                 }
