@@ -82,6 +82,7 @@ namespace SaXAudio
 
         void Reset();
         void SetOutputMatrix(const FLOAT panning);
+        void StartSourceIfReady();
 
         // Callbacks
         void __stdcall OnBufferEnd(void* pBufferContext) override;

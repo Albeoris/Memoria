@@ -51,7 +51,7 @@ namespace SaXAudio
         UINT32 m_jobsCounter = 1;
         mutex m_jobsMutex;
 
-        atomic<bool> m_running;
+        atomic<bool> m_running{ false };
         unique_ptr<thread, default_delete<thread>> m_thread;
 
         static Fader& getInstance()

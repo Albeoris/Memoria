@@ -255,6 +255,13 @@ namespace Global.Sound.SoLoud
             if (!sounds.ContainsKey(soundID)) return;
             SoundLib.Log($"SoundCtrl_Stop({streams[sounds[soundID].bankID].profile.ResourceID}({soundID}), {transTimeMSec})");
 
+            if (soloud.getPause((uint)soundID) != 0) // Stop immediately if paused
+            {
+                soloud.stop((uint)soundID);
+                sounds.Remove(soundID);
+                return;
+            }
+
             if (transTimeMSec < 100) transTimeMSec = 100; // Add a small fade
 
             soloud.fadeVolume((uint)soundID, 0, transTimeMSec / 1000d);

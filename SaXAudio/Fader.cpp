@@ -44,55 +44,72 @@ namespace SaXAudio
 
     void Fader::DoFade()
     {
-        auto start = chrono::steady_clock::now();
-        chrono::milliseconds interval = chrono::milliseconds(INTERVAL);
-        UINT64 count = 0;
+        struct PendingCallback
+        {
+            vector<FLOAT> values;
+            OnFadeCallback onFade;
+            INT64 context;
+            BOOL hasFinished;
+        };
 
         do
         {
-            count++;
-            auto target_time = start + (interval * count);
-            this_thread::sleep_until(target_time);
+            this_thread::sleep_for(chrono::milliseconds(INTERVAL));
 
-            queue<FaderData> callbackQueue;
+            vector<PendingCallback> callbackQueue;
             {
                 lock_guard<mutex> lock(Instance.m_jobsMutex);
 
                 if (!Instance.m_running || Instance.m_jobs.empty())
+                {
+                    Instance.m_running = false;
                     break;
+                }
 
-                for (auto it = Instance.m_jobs.begin(); it != Instance.m_jobs.end(); it++)
+                for (auto it = Instance.m_jobs.begin(); it != Instance.m_jobs.end(); )
                 {
                     if (it->second.paused || it->second.hasFinished)
+                    {
+                        ++it;
                         continue;
+                    }
 
                     it->second.hasFinished = true;
                     for (UINT32 i = 0; i < it->second.count; i++)
                     {
                         it->second.current[i] = MoveToTarget(it->second.current[i], it->second.target[i], it->second.rate[i]);
 
-                        if (it->second.current[i] != it->second.target[i])
+                        if (it->second.target[i] == it->second.target[i] && it->second.current[i] != it->second.target[i])
                             it->second.hasFinished = false;
                     }
 
-                    callbackQueue.push(it->second);
+                    callbackQueue.push_back({
+                        vector<FLOAT>(it->second.current, it->second.current + it->second.count),
+                        it->second.onFade,
+                        it->second.context,
+                        it->second.hasFinished
+                        });
+
+                    if (it->second.hasFinished)
+                    {
+                        delete[] it->second.current;
+                        delete[] it->second.target;
+                        delete[] it->second.rate;
+                        it = Instance.m_jobs.erase(it);
+                    }
+                    else
+                    {
+                        ++it;
+                    }
                 }
             }
 
-            while (!callbackQueue.empty())
+            for (auto& data : callbackQueue)
             {
-                FaderData data = callbackQueue.front();
-                callbackQueue.pop();
-                data.onFade(data.context, data.count, data.current, data.hasFinished);
-                if (data.hasFinished)
-                {
-                    Instance.StopFade(data.index);
-                }
+                if (data.onFade)
+                    data.onFade(data.context, (UINT32)data.values.size(), data.values.data(), data.hasFinished);
             }
-        }
-        while (Instance.m_running);
-
-        Instance.m_running = false;
+        } while (Instance.m_running);
     }
 
     UINT32 Fader::StartFade(FLOAT currentValue, FLOAT target, const FLOAT duration, const OnFadeCallback onFade, INT64 context)
@@ -104,13 +121,19 @@ namespace SaXAudio
     {
         lock_guard<mutex> lock(m_jobsMutex);
 
+        FLOAT steps = duration * 1000.0f / INTERVAL;
         FLOAT* rates = new FLOAT[count];
         for (UINT32 i = 0; i < count; i++)
         {
-            rates[i] = ((targets[i] - currentValues[i]) / (duration * 1000.0f / INTERVAL));
+            rates[i] = steps > 0.0f ? ((targets[i] - currentValues[i]) / steps) : (targets[i] - currentValues[i]);
         }
-        m_jobs[m_jobsCounter] = {
-            m_jobsCounter,
+
+        if (m_jobsCounter == 0)
+            m_jobsCounter = 1;
+
+        UINT32 fadeID = m_jobsCounter++;
+        m_jobs[fadeID] = {
+            fadeID,
             false,
             false,
             count,
@@ -125,7 +148,7 @@ namespace SaXAudio
             m_thread = make_unique<thread>(DoFade);
             m_thread->detach();
         }
-        return m_jobsCounter++;
+        return fadeID;
     }
 
     void Fader::StopFade(const UINT32 fadeID)

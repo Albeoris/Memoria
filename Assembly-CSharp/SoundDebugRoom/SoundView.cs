@@ -487,7 +487,7 @@ namespace SoundDebugRoom
                             GUILayout.Space(5);
                             GUILayout.Label("Reverb");
                             GUILayout.FlexibleSpace();
-                            if (GUILayout.Button(soundViewController.IsReverbEnabled ? "Disable" : "Enable", GUILayout.Width(buttonWidth)))
+                            if (BuildOnOffButton(soundViewController.IsReverbEnabled, buttonWidth))
                             {
                                 presetChanged = true;
                                 soundViewController.IsReverbEnabled = !soundViewController.IsReverbEnabled;
@@ -701,7 +701,7 @@ namespace SoundDebugRoom
                             GUILayout.Space(5);
                             GUILayout.Label("Eq");
                             GUILayout.FlexibleSpace();
-                            if (GUILayout.Button(soundViewController.IsEqEnabled ? "Disable" : "Enable", GUILayout.Width(buttonWidth)))
+                            if (BuildOnOffButton(soundViewController.IsEqEnabled, buttonWidth))
                             {
                                 presetChanged = true;
                                 soundViewController.IsEqEnabled = !soundViewController.IsEqEnabled;
@@ -836,7 +836,7 @@ namespace SoundDebugRoom
                     GUILayout.Space(5);
                     GUILayout.Label("Echo");
                     GUILayout.FlexibleSpace();
-                    if (GUILayout.Button(soundViewController.IsEchoEnabled ? "Disable" : "Enable", GUILayout.Width(buttonWidth)))
+                    if (BuildOnOffButton(soundViewController.IsEchoEnabled, buttonWidth))
                     {
                         presetChanged = true;
                         soundViewController.IsEchoEnabled = !soundViewController.IsEchoEnabled;
@@ -894,7 +894,7 @@ namespace SoundDebugRoom
                     GUILayout.Space(5);
                     GUILayout.Label("Volume");
                     GUILayout.FlexibleSpace();
-                    if (GUILayout.Button(soundViewController.IsEffectVolumeEnabled ? "Disable" : "Enable", GUILayout.Width(buttonWidth)))
+                    if (BuildOnOffButton(soundViewController.IsEffectVolumeEnabled, buttonWidth))
                     {
                         presetChanged = true;
                         soundViewController.IsEffectVolumeEnabled = !soundViewController.IsEffectVolumeEnabled;
@@ -1278,17 +1278,30 @@ namespace SoundDebugRoom
                     GUILayout.Label("NCalc Condition");
                     String condition = preset.Condition;
                     preset.Condition = GUILayout.TextField(preset.Condition);
-                    if (condition != preset.Condition) presetChanged = true;
+                    if (condition != preset.Condition)
+                        presetChanged = true;
 
                     GUILayout.Space(5);
-
-                    GUI.color = presetChanged ? new Color(1f, 0.75f, 0.5f) : Color.white;
-                    if (GUILayout.Button("Save Preset"))
+                    GUILayout.BeginHorizontal();
                     {
-                        soundViewController.SaveEffectPreset(presetName, presetManagerMod);
-                        presetChanged = false;
+                        GUI.color = presetChanged ? new Color(1f, 0.75f, 0.5f) : Color.white;
+                        if (GUILayout.Button("Save Preset"))
+                        {
+                            soundViewController.SaveEffectPreset(presetName, presetManagerMod);
+                            presetChanged = false;
+                        }
+                        GUI.color = Color.white;
+
+                        if (GUILayout.Button("Reload & Apply"))
+                        {
+                            Reload();
+                            if (SceneDirector.IsFieldScene())
+                                ApplyFieldEffects(FF9StateSystem.Common.FF9.fldMapNo);
+                            else if (SceneDirector.IsBattleScene())
+                                ApplyBattleEffects(FF9StateSystem.Battle.battleMapIndex, battlebg.nf_BbgNumber);
+                        }
                     }
-                    GUI.color = Color.white;
+                    GUILayout.EndHorizontal();
                 }
             }
             GUILayout.EndVertical();
@@ -1474,6 +1487,15 @@ namespace SoundDebugRoom
                 presetFilterIds.Remove(toDelete);
             }
             GUILayout.EndScrollView();
+        }
+
+        private Boolean BuildOnOffButton(Boolean isEnabled, Single buttonWidth)
+        {
+            Color previousColor = GUI.backgroundColor;
+            GUI.backgroundColor = isEnabled ? new Color(0.3f, 0.85f, 0.3f) : new Color(0.9f, 0.3f, 0.3f);
+            Boolean clicked = GUILayout.Button(isEnabled ? "ON" : "OFF", GUILayout.Width(buttonWidth));
+            GUI.backgroundColor = previousColor;
+            return clicked;
         }
 
         public Single SoundVolume = 1f;
