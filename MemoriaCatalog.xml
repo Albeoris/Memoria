@@ -4796,21 +4796,21 @@ English and German.</Description>
 
 <Mod>
 	<Name>IfaMods</Name>
-	<Version>2.2</Version>
+	<Version>2.3</Version>
 	<Author>Gaddwyn</Author>
 	<InstallationPath>IfaMods</InstallationPath>
 	<MinimumMemoriaVersion>2025-07-04</MinimumMemoriaVersion>
 	<Category>Gameplay</Category>
 	<ReleaseDateOriginal>2026-12-01</ReleaseDateOriginal>
-	<ReleaseDate>2026-12-05</ReleaseDate>
+	<ReleaseDate>2026-12-07</ReleaseDate>
 	<PreviewFileUrl>https://drive.google.com/uc?export=view&amp;id=1AB-kyRcBxr0VlOptX85fbZUIHsZe7EMs</PreviewFileUrl>
 	<DownloadUrl>https://drive.usercontent.google.com/download?id=1BdL53L7-4PP4VtHXVzR8zeA3BA7TvJkt&amp;export=download&amp;confirm=t</DownloadUrl>
 	<Description>Final Fantasy IX à plusieurs : chacun joue sa partie et vous vous voyez en zone et sur la carte du monde. Tchat (onglet Groupe), messages privés, combats en groupe, duels (Tetra Master et combat) avec classement, échanges, chasse au trésor à dos de Choco, Fête de la chasse, quêtes et portail abyssal. Clans avec banque, niveaux, bienfaits, raids de boss et château de clan. Récolte de ressources, maisons et meubles. Fenêtres au style du jeu, jouable au Steam Deck, en français, anglais et polonais. Serveur dédié disponible. Libre de jouer, pas de modification ni de redistribution sans autorisation.
 
 Final Fantasy IX together: everyone plays their own game and you see each other in areas and on the world map. Chat (Group tab), private messages, group battles, duels (Tetra Master and battle) with a ranking, trades, chocobo treasure hunt, Hunting Festival, quests and abyssal portal. Clans with a bank, levels, blessings, boss raids and a clan castle. Resource gathering, houses and furniture. Game-style windows, Steam Deck friendly, in French, English and Polish. Dedicated server available. Free to play, no modification or redistribution without permission.</Description>
-	<PatchNotes>2.2 : barres de vie des monstres en combat (nom, niveau, barre dorée pour les boss ; ShowEnemyBars = 0 dans Coop.ini pour les cacher), IfaMods disponible dans le catalogue Memoria, correction d'un blocage injustifié de la banque, des échanges et du classement au changement de zone, traduction polonaise améliorée. Nécessite CoopServer 1.53.
+	<PatchNotes>2.3 : correction de la connexion refusée par le serveur quand The Lost Chapters et AlternateFantasy sont installés ensemble. Nécessite CoopServer 1.53.
 
-2.2: monster health bars in battle (name, level, golden bar for bosses; ShowEnemyBars = 0 in Coop.ini to hide them), IfaMods now in the Memoria catalog, fixed an unfair lock of the bank, trades and ranking when changing areas, improved Polish translation. Requires CoopServer 1.53.</PatchNotes>
+2.3: fixed the server refusing the connection when The Lost Chapters and AlternateFantasy are installed together. Requires CoopServer 1.53.</PatchNotes>
 </Mod>
 
 </ModCatalog>
