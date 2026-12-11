@@ -1291,7 +1291,7 @@ public class ShopUI : UIScene
         this.requiredItemsLabel = this.requiredItem1Hud.NameLabel;
         this.requiredItem1Hud.IconSprite.gameObject.SetActive(false);
         this.requiredItem2Hud.Self.SetActive(false);
-        this.requiredItemsLabel.overflowMethod = UILabel.Overflow.ClampContent;
+        this.requiredItemsLabel.overflowMethod = UILabel.Overflow.ShrinkContent;
         this.requiredItemsLabel.preventWrapping = true;
         this.requiredItemsLabel.multiLine = true;
         this.requiredItemsLabel.color = Color.white;
