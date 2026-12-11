@@ -4751,7 +4751,7 @@ Why it exists:
 This was a learning project. I wanted to create a Memoria mod from scratch, with AI help, and understand how data mods work. I am a big Final Fantasy IX fan, so it was also a good excuse to spend more time in Gaia.</Description>
 </Mod>
   <Mod>
-  <Name>Arabic Translation (الترجمة العربية)</Name>
+  <Name>Arabic Translation</Name>
 	<Version>1.0.2</Version>
 	<Author>Enma</Author>
 	<InstallationPath>ArabicTranslation</InstallationPath>
@@ -4761,11 +4761,7 @@ This was a learning project. I wanted to create a Memoria mod from scratch, with
 	<Category>Translation</Category>
 	<Description>Arabic translation of Final Fantasy IX (beta): dialogue, battle text, menus, items, abilities, locations, character names, and the text images (title screen, place-name cards, continent titles, Tetra Master, ending).
 Select "English (US)" in the game's language menu: this mod replaces that language with Arabic.
-The Arabic font is included in the mod; nothing else to install.
-
-الترجمة العربية للعبة فاينل فانتسي IX (نسخة تجريبية): الحوارات ونصوص المعارك والقوائم والأدوات والقدرات والأماكن وأسماء الشخصيات، والصور النصية.
-اختر "English (US)" من قائمة اللغة في اللعبة، فهذا التعديل يستبدل تلك اللغة بالعربية.
-الخط العربي مضمَّن في التعديل، ولا حاجة إلى تثبيت أي شيء آخر.</Description>
+The Arabic font is included in the mod; nothing else to install.</Description>
 	<DownloadUrl>https://github.com/faisalkindi/ffix-arabic-translation/releases/latest/download/ArabicTranslation.zip</DownloadUrl>
 	<Website>https://github.com/faisalkindi/ffix-arabic-translation</Website>
 </Mod>

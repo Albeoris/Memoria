@@ -6,6 +6,8 @@ on:
     - mod-catalog
     paths:
     - MemoriaCatalog.xml
+    - .github/tools/ModCatalogValidator/**
+    - .github/workflows/validate-catalog.yml
 
 permissions:
   contents: read
@@ -26,6 +28,9 @@ jobs:
       with:
         fetch-depth: 0
         ref: ${{ github.event.pull_request.head.sha }}
+
+    - name: Check catalog text for Proton compatibility
+      run: python3 .github/tools/ModCatalogValidator/check_catalog_text.py MemoriaCatalog.xml
 
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
