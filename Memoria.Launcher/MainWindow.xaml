@@ -539,7 +539,7 @@
                                                                     <DataTemplate>
                                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                                             <TextBlock x:Name="colMyModsNameText"
-                                                                                Text="{Binding Name}"
+                                                                                Text="{Binding DisplayName}"
                                                                                 VerticalAlignment="Center" />
                                                                             <TextBlock x:Name="colMyModsVersionText"
                                                                                 Text="{Binding CurrentVersion}"
@@ -702,7 +702,7 @@
                                                             </GridViewColumn>
                                                             <GridViewColumn
                                                                 x:Name="colCatalogName"
-                                                                DisplayMemberBinding="{Binding Name}"
+                                                                DisplayMemberBinding="{Binding DisplayName}"
                                                                 Header="Name">
                                                                 <GridViewColumn.HeaderContainerStyle>
                                                                     <Style TargetType="{x:Type GridViewColumnHeader}" BasedOn="{StaticResource {x:Type GridViewColumnHeader}}">
@@ -777,7 +777,7 @@
                                                             <GridViewColumn
                                                                 x:Name="colDownloadName"
                                                                 Width="200"
-                                                                DisplayMemberBinding="{Binding Name}"
+                                                                DisplayMemberBinding="{Binding DisplayName}"
                                                                 Header="Mod" />
                                                             <GridViewColumn
                                                                 x:Name="colDownloadProgress"

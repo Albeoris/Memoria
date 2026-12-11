@@ -2021,13 +2021,13 @@ namespace Memoria.Launcher
                 gridModName.Visibility = Visibility.Visible;
                 gridModInfo.Visibility = Visibility.Visible;
                 PreviewModCategoryTagline.Visibility = !String.IsNullOrEmpty(mod.Category) ? Visibility.Visible : Visibility.Collapsed;
-                PreviewModName.Text = mod.Name;
+                PreviewModName.Text = mod.DisplayName;
                 PreviewModVersion.Text = mod.CurrentVersion?.ToString() ?? "";
                 PreviewModRelease.Text = mod.ReleaseDate ?? "";
                 PreviewModReleaseOriginal.Text = mod.ReleaseDateOriginal ?? PreviewModRelease.Text;
                 if (PreviewModRelease.Text == "" && PreviewModReleaseOriginal.Text != "") PreviewModRelease.Text = PreviewModReleaseOriginal.Text;
                 PreviewModAuthor.Text = mod.Author ?? "Unknown";
-                PreviewModDescription.Text = mod.Description != null && mod.Description != "" ? mod.Description : "No description.";
+                PreviewModDescription.Text = String.IsNullOrEmpty(mod.Description) ? "No description." : mod.DisplayDescription;
                 if (mod.IncompatibleWith != null && mod.IncompatibleWith != "" && !mod.Description.Contains("⚠️"))
                     mod.Description = $"⚠️ The mod is incompatible with: {mod.IncompatibleWith}.\n\n{mod.Description}";
                 PreviewModReleaseNotes.Text = mod.PatchNotes ?? "";

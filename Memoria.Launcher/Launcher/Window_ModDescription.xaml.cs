@@ -21,9 +21,9 @@ namespace Memoria.Launcher
             Document.PreviewMouseMove += Document_PreviewMouseMove;
             Document.MouseLeave += Document_MouseLeave;
 
-            ModNameLabel.Content = mod.Name;
+            ModNameLabel.Content = mod.DisplayName;
             Document.Document.Blocks.Clear();
-            String plainText = $"#{Lang.Res["ModEditor.Description"]}\n{mod.Description}";
+            String plainText = $"#{Lang.Res["ModEditor.Description"]}\n{mod.DisplayDescription}";
             if (!String.IsNullOrEmpty(mod.PatchNotes))
                 plainText = $"{plainText}\n#{Lang.Res["ModEditor.ReleaseNotes"]}\n{mod.PatchNotes}";
             String[] lines = Regex.Split(plainText, @"\n", RegexOptions.Singleline);

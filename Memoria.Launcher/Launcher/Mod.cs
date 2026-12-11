@@ -66,6 +66,23 @@ namespace Memoria.Launcher
         public String RemainingTime { get; set; }
         public Int64 PercentComplete { get; set; }
 
+        // Older Wine Mono versions crash when WPF lays out the Arabic translation's bilingual metadata (#1568).
+        // Keep the original values for mod matching and serialization.
+        public String DisplayName => Name == "Arabic Translation (الترجمة العربية)" ? "Arabic Translation" : Name;
+        public String DisplayDescription
+        {
+            get
+            {
+                if (InstallationPath != "ArabicTranslation" || Description == null)
+                {
+                    return Description;
+                }
+
+                Int32 translationStart = Description.IndexOf("\nالترجمة العربية", StringComparison.Ordinal);
+                return translationStart < 0 ? Description : Description.Substring(0, translationStart).TrimEnd();
+            }
+        }
+
         public String FullInstallationPath => ParentMod != null ? ParentMod.InstallationPath + "/" + InstallationPath : InstallationPath;
         public Boolean IsNewAndNotInstalled => IsNew && String.IsNullOrEmpty(Installed);
 
