@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 
 namespace Memoria.Compiler
 {
@@ -18,6 +19,8 @@ namespace Memoria.Compiler
 
         internal static void Main(String[] args)
         {
+            Console.OutputEncoding = Encoding.UTF8;
+
             Boolean loop = true;
             while (loop)
             {
