@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 
 namespace Memoria.Compiler
 {
@@ -18,23 +19,33 @@ namespace Memoria.Compiler
 
         internal static void Main(String[] args)
         {
-            Boolean loop = true;
-            while (loop)
+            Encoding originalOutputEncoding = Console.OutputEncoding;
+            try
             {
-                loop = false;
-                try
+                Console.OutputEncoding = Encoding.UTF8;
+
+                Boolean loop = true;
+                while (loop)
                 {
-                    Console.Clear();
-                    Compile();
+                    loop = false;
+                    try
+                    {
+                        Console.Clear();
+                        Compile();
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine(ex);
+                        Console.WriteLine("Fail!");
+                        Console.WriteLine("Press R to retry or any other key to exit...");
+                        ConsoleKey key = Console.ReadKey(true).Key;
+                        loop = key == ConsoleKey.R;
+                    }
                 }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                    Console.WriteLine("Fail!");
-                    Console.WriteLine("Press R to retry or any other key to exit...");
-                    ConsoleKey key = Console.ReadKey(true).Key;
-                    loop = key == ConsoleKey.R;
-                }
+            }
+            finally
+            {
+                Console.OutputEncoding = originalOutputEncoding;
             }
         }
 
