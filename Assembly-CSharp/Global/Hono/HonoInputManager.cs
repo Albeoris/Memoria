@@ -886,7 +886,15 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
     }
 
     // This is set by the ScriptsLoader and is null when no mod uses it.
-    public static IOverloadInputScript InputScript;
+    public static IOverloadInputScript InputScript => _inputScript;
+    private static IOverloadInputScript _inputScript;
+
+    public static void SetInputScript(IOverloadInputScript inputScript)
+    {
+        if (_inputScript != null && _inputScript != inputScript)
+            Log.Message($"[HonoInputManager] Input script {_inputScript.GetType().FullName} replaced by {inputScript?.GetType().FullName ?? "none"}");
+        _inputScript = inputScript;
+    }
 
     public Boolean IsInput(Control index)
     {

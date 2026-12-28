@@ -317,7 +317,7 @@ namespace Memoria.Scripts
                 }
 
                 // HonoInputManager reads input from boot, before scripts load.
-                HonoInputManager.InputScript = GetOverloadedMethod(typeof(IOverloadInputScript)) as IOverloadInputScript;
+                HonoInputManager.SetInputScript(GetOverloadedMethod(typeof(IOverloadInputScript)) as IOverloadInputScript);
                 BattleVoice.Initialize();
             }
             catch (Exception ex)
