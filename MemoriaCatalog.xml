@@ -4808,5 +4808,34 @@ Final Fantasy IX together: everyone plays their own game and you see each other 
 
 3.1: no more items or gil removed by mistake, and no more save blocking; encrypted copy of every save on the server, which the administrator can give back if one is lost; up to 4 characters per player in group battles; the server address works even when pasted with the port, with a clear message if it can't be found. Requires CoopServer 1.55.</PatchNotes>
 </Mod>
+	
+<Mod>
+	<Name>FF9 AI Voice</Name>
+	<Version>1.1.0</Version>
+	<InstallationPath>FF9AIVoice</InstallationPath>
+	<Author>KruxSYS</Author>
+	<ReleaseDateOriginal>2026-12-21</ReleaseDateOriginal>
+	<ReleaseDate>2026-12-29</ReleaseDate>
+	<MinimumMemoriaVersion>2026-11-09</MinimumMemoriaVersion>
+	<Category>Voice Acting</Category>
+	<Description>A full AI voice-over for Final Fantasy IX: every character and every story line, with one consistent designed voice per character and an emotion chosen for each line.
+
+The voices are AI-generated. They were designed from written descriptions and no real person's voice was cloned. Nothing replaces genuine voice actors: for a human performance, play Tsunamods' ECHO-S 9.
+
+- 470+ characters, about 18,000 voice files, all four discs
+- Battle shouts for the party (adjustable in BattleVoiceEffects.txt, or delete that file to turn them off)
+- Signs, prompts and tutorials read by a narrator
+- English only
+
+Voice acting must be enabled in Memoria; the launcher offers to do this when you activate the mod.
+Use only one voice mod at a time.</Description>
+	<PatchNotes>1.1.0: Garnet and Tot fully re-recorded; "Iifa Tree" is now pronounced correctly; no more overlapping voices when choosing the pieces of Ramuh's story.
+1.0.0: first catalog release. Zidane re-recorded with a new voice, battle shouts, narrated signs and prompts, real sound effects.</PatchNotes>
+	<Website>https://github.com/KruxSYS/ff9-ai-voice</Website>
+	<DownloadFormat>Zip</DownloadFormat>
+	<DownloadUrl>https://github.com/KruxSYS/ff9-ai-voice/releases/latest/download/FF9AIVoice.zip</DownloadUrl>
+	<PreviewFileUrl>https://raw.githubusercontent.com/KruxSYS/ff9-ai-voice/main/VoiceMod/studio/app/mod_preview.jpg</PreviewFileUrl>
+	<IncompatibleWith>KupoMail</IncompatibleWith>
+</Mod>
 
 </ModCatalog>
