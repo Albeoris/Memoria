@@ -35,7 +35,7 @@ internal sealed class InputScriptState
         _frame = frame;
         _buttons.Clear();
         IsOverlayFocused = Script.IsOverlayFocused();
-        AllowUIMouse = !IsOverlayFocused && Script.AllowUIMouse();
+        AllowUIMouse = Script.AllowUIMouse();
         AllowGameMouse = !IsOverlayFocused && Script.AllowGameMouse();
         // Field movement triggers on release. A press captured by the overlay must not move the player when it closes.
         for (Int32 button = 0; button < _allowMouseRelease.Length; button++)
@@ -43,7 +43,7 @@ internal sealed class InputScriptState
             if (!AllowGameMouse || (!_allowMouseRelease[button] && UnityXInput.Input.GetMouseButtonDown(button)))
                 _allowMouseRelease[button] = AllowGameMouse;
         }
-        _axis = IsOverlayFocused ? Vector2.zero : (Script as IOverloadInputAxisScript)?.OverrideAxis();
+        _axis = (Script as IOverloadInputAxisScript)?.OverrideAxis();
         return this;
     }
 
@@ -54,9 +54,6 @@ internal sealed class InputScriptState
 
     public Boolean? GetButton(Control control, InputEdge edge)
     {
-        if (IsOverlayFocused)
-            return false;
-
         if (edge == InputEdge.Held)
         {
             switch (control)
@@ -96,6 +93,11 @@ internal sealed class InputScriptState
     }
 
     public Single ResolveAxis(Single value, Boolean horizontal)
+    {
+        return IsOverlayFocused ? 0f : OverrideAxis(value, horizontal);
+    }
+
+    public Single OverrideAxis(Single value, Boolean horizontal)
     {
         if (_axis.HasValue)
             return horizontal ? _axis.Value.x : _axis.Value.y;

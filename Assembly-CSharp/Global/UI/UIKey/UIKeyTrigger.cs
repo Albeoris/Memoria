@@ -141,14 +141,6 @@ public class UIKeyTrigger : MonoBehaviour
             GameLoopManager.RaiseUpdateEvent();
 
             IsShiftKeyPressed = ShiftKey;
-            if (HonoInputManager.IsOverlayFocused)
-            {
-                keyCommand = Control.None;
-                ResetKeyCode();
-                ResetTriggerEvent();
-                autoConfirmDownTime = 0f;
-                return;
-            }
 
             if (UnityXInput.Input.GetAxis("Mouse X") < 1.0 / 1000.0 && UnityXInput.Input.GetAxis("Mouse Y") < 1.0 / 1000.0)
             {
@@ -168,6 +160,16 @@ public class UIKeyTrigger : MonoBehaviour
             }
             if (disableMouseCounter > 1.0 && UICamera.list[0].useMouse)
                 UICamera.list[0].useMouse = false;
+
+            if (HonoInputManager.IsOverlayFocused)
+            {
+                keyCommand = Control.None;
+                ResetKeyCode();
+                ResetTriggerEvent();
+                autoConfirmDownTime = 0f;
+                return;
+            }
+
             if (!UnityXInput.Input.anyKey && !isLockLazyInput)
                 ResetKeyCode();
             if (Configuration.Lang.DualLanguageMode == 1)

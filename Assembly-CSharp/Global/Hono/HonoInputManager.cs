@@ -724,7 +724,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
 
     private void ScanDirectionKeys()
     {
-        if (!this.isHAxisTriggered[0] && this.GetHorizontalNavigation() < -HonoInputManager.AnalogThreadhold)
+        if (!this.isHAxisTriggered[0] && this.GetDirectionAxis(true) < -HonoInputManager.AnalogThreadhold)
         {
             if (!this.hasHAxisSignal[0])
             {
@@ -736,7 +736,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         {
             this.isHAxisTriggered[0] = false;
         }
-        if (!this.isHAxisTriggered[1] && this.GetHorizontalNavigation() > HonoInputManager.AnalogThreadhold)
+        if (!this.isHAxisTriggered[1] && this.GetDirectionAxis(true) > HonoInputManager.AnalogThreadhold)
         {
             if (!this.hasHAxisSignal[1])
             {
@@ -748,7 +748,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         {
             this.isHAxisTriggered[1] = false;
         }
-        if (!this.hasVAxisSignal[0] && this.GetVerticalNavigation() > HonoInputManager.AnalogThreadhold)
+        if (!this.hasVAxisSignal[0] && this.GetDirectionAxis(false) > HonoInputManager.AnalogThreadhold)
         {
             if (!this.hasVAxisSignal[0])
             {
@@ -760,7 +760,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         {
             this.isVAxisTriggered[0] = false;
         }
-        if (!this.hasVAxisSignal[1] && this.GetVerticalNavigation() < -HonoInputManager.AnalogThreadhold)
+        if (!this.hasVAxisSignal[1] && this.GetDirectionAxis(false) < -HonoInputManager.AnalogThreadhold)
         {
             if (!this.hasVAxisSignal[1])
             {
@@ -772,17 +772,17 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         {
             this.isVAxisTriggered[1] = false;
         }
-        if (this.GetHorizontalNavigation() == 0f)
+        if (this.GetDirectionAxis(true) == 0f)
         {
             this.hasHAxisSignal[0] = false;
             this.hasHAxisSignal[1] = false;
         }
-        if (this.GetVerticalNavigation() == 0f)
+        if (this.GetDirectionAxis(false) == 0f)
         {
             this.hasVAxisSignal[0] = false;
             this.hasVAxisSignal[1] = false;
         }
-        if (!this.isHAxisUp[0] && this.GetHorizontalNavigation() == 0f)
+        if (!this.isHAxisUp[0] && this.GetDirectionAxis(true) == 0f)
         {
             if (this.hasHAxisSignalNotZero[0])
             {
@@ -794,7 +794,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         {
             this.isHAxisUp[0] = false;
         }
-        if (!this.isHAxisUp[1] && this.GetHorizontalNavigation() == 0f)
+        if (!this.isHAxisUp[1] && this.GetDirectionAxis(true) == 0f)
         {
             if (this.hasHAxisSignalNotZero[1])
             {
@@ -806,7 +806,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         {
             this.isHAxisUp[1] = false;
         }
-        if (!this.isVAxisUp[0] && this.GetVerticalNavigation() == 0f)
+        if (!this.isVAxisUp[0] && this.GetDirectionAxis(false) == 0f)
         {
             if (this.hasVAxisSignalNotZero[0])
             {
@@ -818,7 +818,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         {
             this.isVAxisUp[0] = false;
         }
-        if (!this.isVAxisUp[1] && this.GetVerticalNavigation() == 0f)
+        if (!this.isVAxisUp[1] && this.GetDirectionAxis(false) == 0f)
         {
             if (this.hasVAxisSignalNotZero[1])
             {
@@ -830,13 +830,13 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         {
             this.isVAxisUp[1] = false;
         }
-        if (this.GetHorizontalNavigation() != 0f && this.isHAxisTriggered[0])
+        if (this.GetDirectionAxis(true) != 0f && this.isHAxisTriggered[0])
             this.hasHAxisSignalNotZero[0] = true;
-        if (this.GetHorizontalNavigation() != 0f && this.isHAxisTriggered[1])
+        if (this.GetDirectionAxis(true) != 0f && this.isHAxisTriggered[1])
             this.hasHAxisSignalNotZero[1] = true;
-        if (this.GetVerticalNavigation() != 0f && this.isVAxisTriggered[0])
+        if (this.GetDirectionAxis(false) != 0f && this.isVAxisTriggered[0])
             this.hasVAxisSignalNotZero[0] = true;
-        if (this.GetVerticalNavigation() != 0f && this.isVAxisTriggered[1])
+        if (this.GetDirectionAxis(false) != 0f && this.isVAxisTriggered[1])
             this.hasVAxisSignalNotZero[1] = true;
     }
 
@@ -845,12 +845,12 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         // Threshold: We don't want the stick to be too sensitive for UI navigation
         Single threshold = Mathf.Max(0.3f, AnalogThreadhold);
         if (key == Control.Left)
-            return this.GetHorizontalNavigation() < -threshold || this.CheckPersistentDirectionInput(key);
+            return this.GetDirectionAxis(true) < -threshold || this.CheckPersistentDirectionInput(key);
         if (key == Control.Right)
-            return this.GetHorizontalNavigation() > threshold || this.CheckPersistentDirectionInput(key);
+            return this.GetDirectionAxis(true) > threshold || this.CheckPersistentDirectionInput(key);
         if (key == Control.Up)
-            return this.GetVerticalNavigation() > threshold || this.CheckPersistentDirectionInput(key);
-        return key == Control.Down && (this.GetVerticalNavigation() < -threshold || this.CheckPersistentDirectionInput(key));
+            return this.GetDirectionAxis(false) > threshold || this.CheckPersistentDirectionInput(key);
+        return key == Control.Down && (this.GetDirectionAxis(false) < -threshold || this.CheckPersistentDirectionInput(key));
     }
 
     private Boolean GetDirectionKeyDown(Control control)
@@ -1101,6 +1101,13 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
     {
         Single value = this.GetNavigationAxis(false);
         return CurrentInput?.ResolveAxis(value, false) ?? value;
+    }
+
+    // Direction buttons keep working while an overlay is focused, so a mod can read them.
+    private Single GetDirectionAxis(Boolean horizontal)
+    {
+        Single value = this.GetNavigationAxis(horizontal);
+        return CurrentInput?.OverrideAxis(value, horizontal) ?? value;
     }
 
     private Single GetNavigationAxis(Boolean horizontal)
