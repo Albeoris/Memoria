@@ -11,7 +11,7 @@ public class UIInputOnGUI : MonoBehaviour
 
     private void OnGUI()
     {
-        if (Event.current.rawType == EventType.KeyDown)
+        if (Event.current.rawType == EventType.KeyDown && !HonoInputManager.IsOverlayFocused)
         {
             this.mInput.ProcessEvent(Event.current);
         }

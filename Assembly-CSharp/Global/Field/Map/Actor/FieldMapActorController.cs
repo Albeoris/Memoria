@@ -1731,13 +1731,13 @@ public partial class FieldMapActorController : HonoBehavior
 
     private void CheckPosInProjectedWalkMesh()
     {
-        if (Configuration.Control.DisableMouseInFields || HonoInputManager.InputScript?.AllowGameMouse() == false)
+        if (Configuration.Control.DisableMouseInFields || !HonoInputManager.AllowGameMouse)
             return;
         if ((this.charFlags & 1) == 0)
             return;
         Boolean issueMoveByMouse = false;
         Boolean debugTeleport = false;
-        if (Input.GetMouseButtonUp(0) || Input.GetMouseButtonUp(1))
+        if (HonoInputManager.GetGameMouseUp(0) || HonoInputManager.GetGameMouseUp(1))
             issueMoveByMouse = true;
         if (!issueMoveByMouse && !debugTeleport)
             return;

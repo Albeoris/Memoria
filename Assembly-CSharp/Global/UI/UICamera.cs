@@ -938,7 +938,7 @@ public class UICamera : MonoBehaviour
         }
     }
 
-    private static Int32 GetDirection(String axisList)
+    private static Int32 GetDirection(String axisList, Boolean horizontal)
     {
         Single time = RealTime.time;
         if (UICamera.mNextEvent < time && !String.IsNullOrEmpty(axisList))
@@ -952,6 +952,7 @@ public class UICamera : MonoBehaviour
             {
                 String axisName = array2[i];
                 Single axisRaw = UnityXInput.Input.GetAxisRaw(axisName);
+                axisRaw = HonoInputManager.CurrentInput?.ResolveAxis(axisRaw, horizontal) ?? axisRaw;
                 if (axisRaw > 0.75f)
                 {
                     UICamera.currentKey = KeyCode.JoystickButton0;
@@ -1099,6 +1100,15 @@ public class UICamera : MonoBehaviour
         }
         UICamera.current = this;
         NGUIDebug.debugRaycast = this.debug;
+        Boolean allowMouse = HonoInputManager.AllowUIMouse;
+        if (!allowMouse)
+        {
+            this.CancelMouseInput();
+        }
+        if (HonoInputManager.IsOverlayFocused)
+        {
+            this.CancelPress(UICamera.controller, -100);
+        }
         if (this.useTouch)
         {
             this.ProcessTouches();
@@ -1115,7 +1125,7 @@ public class UICamera : MonoBehaviour
         {
             this.ProcessOthers();
         }
-        if (this.useMouse && UICamera.mHover != (UnityEngine.Object)null)
+        if (allowMouse && this.useMouse && UICamera.mHover != (UnityEngine.Object)null)
         {
             Single num = String.IsNullOrEmpty(this.scrollAxisName) ? 0f : UICamera.GetAxis(this.scrollAxisName);
             if (num != 0f)
@@ -1161,10 +1171,63 @@ public class UICamera : MonoBehaviour
         }
     }
 
+    private void CancelMouseInput()
+    {
+        if (UICamera.mMouseWasBlocked)
+            return;
+        UICamera.mMouseWasBlocked = true;
+        if (UICamera.currentScheme == ControlScheme.Mouse && UICamera.mMouse[0].current != null)
+        {
+            UICamera.currentTouch = UICamera.mMouse[0];
+            UICamera.currentTouchID = -1;
+            UICamera.hoveredObject = null;
+            UICamera.HideTooltip();
+            UICamera.mTooltipTime = 0f;
+            UICamera.currentTouch = null;
+            UICamera.currentTouchID = -100;
+        }
+        for (Int32 i = 0; i < UICamera.mMouse.Length; i++)
+        {
+            MouseOrTouch mouse = UICamera.mMouse[i];
+            mouse.current = null;
+            this.CancelPress(mouse, -1 - i);
+            mouse.last = null;
+        }
+    }
+
+    private void CancelPress(MouseOrTouch touch, Int32 touchID)
+    {
+        touch.clickTime = -1f;
+        if (!touch.pressStarted && !touch.dragStarted)
+        {
+            return;
+        }
+
+        // Drag handlers use the current target as a drop destination. Keep the controller selection for later.
+        GameObject target = touch.current;
+        touch.current = null;
+        touch.isCanceled = true;
+        UICamera.currentTouch = touch;
+        UICamera.currentTouchID = touchID;
+        try
+        {
+            this.ProcessRelease(false, 0f);
+        }
+        finally
+        {
+            touch.current = target;
+            touch.isCanceled = false;
+            UICamera.currentTouch = null;
+            UICamera.currentTouchID = -100;
+        }
+    }
+
     public void ProcessMouse()
     {
-        if (HonoInputManager.InputScript?.AllowUIMouse() == false)
+        if (!HonoInputManager.AllowUIMouse)
+        {
             return;
+        }
 
         if (SceneDirector.IsBattleScene() ? Configuration.Control.DisableMouseInBattles : Configuration.Control.DisableMouseForMenus)
             return;
@@ -1225,7 +1288,9 @@ public class UICamera : MonoBehaviour
             for (Int32 i = 0; i < 3; i++)
                 UICamera.mMouse[i].current = UICamera.currentTouch.current;
         }
-        Boolean touchHasChanged = UICamera.currentTouch.last != UICamera.currentTouch.current;
+        // The first click after capture starts on a fresh target. Clearing its hover here would cancel the click on release.
+        Boolean touchHasChanged = !(UICamera.mMouseWasBlocked && isClickingNow) && UICamera.currentTouch.last != UICamera.currentTouch.current;
+        UICamera.mMouseWasBlocked = false;
         Boolean pressingButton = UICamera.currentTouch.pressed != null;
         if (!pressingButton)
             UICamera.hoveredObject = UICamera.currentTouch.current;
@@ -1394,23 +1459,44 @@ public class UICamera : MonoBehaviour
         }
     }
 
+    private Boolean IsMenuKeyDown(KeyCode key)
+    {
+        if (!UICamera.GetKeyDown(key))
+            return false;
+        InputScriptState input = HonoInputManager.CurrentInput;
+        if (input == null)
+            return true;
+        if (key >= KeyCode.Mouse0 && key <= KeyCode.Mouse6 && !input.AllowUIMouse)
+            return false;
+
+        // UIKeyTrigger dispatches overridden buttons. Do not send a second, physical submit or cancel.
+        if (key == this.submitKey0 || key == this.submitKey1 || key == KeyCode.KeypadEnter && (this.submitKey0 == KeyCode.Return || this.submitKey1 == KeyCode.Return))
+            return !input.GetButton(Control.Confirm, InputEdge.Pressed).HasValue;
+        if (key == this.cancelKey0 || key == this.cancelKey1)
+            return !input.GetButton(Control.Cancel, InputEdge.Pressed).HasValue;
+        return true;
+    }
+
     public void ProcessOthers()
     {
+        if (HonoInputManager.IsOverlayFocused)
+            return;
+
         UICamera.currentTouchID = -100;
         UICamera.currentTouch = UICamera.controller;
         Boolean flag = false;
         Boolean flag2 = false;
-        if (this.submitKey0 != KeyCode.None && UICamera.GetKeyDown(this.submitKey0))
+        if (this.submitKey0 != KeyCode.None && this.IsMenuKeyDown(this.submitKey0))
         {
             UICamera.currentKey = this.submitKey0;
             flag = true;
         }
-        else if (this.submitKey1 != KeyCode.None && UICamera.GetKeyDown(this.submitKey1))
+        else if (this.submitKey1 != KeyCode.None && this.IsMenuKeyDown(this.submitKey1))
         {
             UICamera.currentKey = this.submitKey1;
             flag = true;
         }
-        else if ((this.submitKey0 == KeyCode.Return || this.submitKey1 == KeyCode.Return) && UICamera.GetKeyDown(KeyCode.KeypadEnter))
+        else if ((this.submitKey0 == KeyCode.Return || this.submitKey1 == KeyCode.Return) && this.IsMenuKeyDown(KeyCode.KeypadEnter))
         {
             UICamera.currentKey = this.submitKey0;
             flag = true;
@@ -1449,7 +1535,7 @@ public class UICamera : MonoBehaviour
             }
             if (!String.IsNullOrEmpty(this.verticalAxisName))
             {
-                Int32 direction = UICamera.GetDirection(this.verticalAxisName);
+                Int32 direction = UICamera.GetDirection(this.verticalAxisName, false);
                 if (direction != 0)
                 {
                     UICamera.ShowTooltip((GameObject)null);
@@ -1468,7 +1554,7 @@ public class UICamera : MonoBehaviour
             }
             if (!String.IsNullOrEmpty(this.horizontalAxisName))
             {
-                Int32 direction2 = UICamera.GetDirection(this.horizontalAxisName);
+                Int32 direction2 = UICamera.GetDirection(this.horizontalAxisName, true);
                 if (direction2 != 0)
                 {
                     UICamera.ShowTooltip((GameObject)null);
@@ -1513,7 +1599,7 @@ public class UICamera : MonoBehaviour
                 KeyCode keyCode2 = NGUITools.keys[i];
                 if (keyCode != keyCode2)
                 {
-                    if (UICamera.GetKeyDown(keyCode2))
+                    if (this.IsMenuKeyDown(keyCode2))
                     {
                         if (this.useKeyboard || keyCode2 >= KeyCode.Mouse0)
                         {
@@ -1685,7 +1771,8 @@ public class UICamera : MonoBehaviour
             return;
         }
         UICamera.currentTouch.pressStarted = false;
-        if (UICamera.currentTouch.pressed != (UnityEngine.Object)null)
+        Boolean wasPressed = UICamera.currentTouch.pressed != (UnityEngine.Object)null;
+        if (wasPressed)
         {
             if (UICamera.currentTouch.dragStarted)
             {
@@ -1705,6 +1792,9 @@ public class UICamera : MonoBehaviour
                 UICamera.onPress(UICamera.currentTouch.pressed, false);
             }
             UICamera.Notify(UICamera.currentTouch.pressed, "OnPress", false);
+        }
+        if (wasPressed && !UICamera.currentTouch.isCanceled)
+        {
             if (isMouse && this.HasCollider(UICamera.currentTouch.pressed))
             {
                 if (UICamera.mHover == UICamera.currentTouch.current)
@@ -1916,6 +2006,8 @@ public class UICamera : MonoBehaviour
 
     private static Boolean mDisableController = false;
 
+    private static Boolean mMouseWasBlocked;
+
     private static Vector2 mLastPos = Vector2.zero;
 
     public static Vector3 lastWorldPosition = Vector3.zero;
@@ -2088,6 +2180,8 @@ public class UICamera : MonoBehaviour
         public Boolean touchBegan = true;
 
         public Boolean pressStarted;
+
+        internal Boolean isCanceled;
 
         public Boolean dragStarted;
 

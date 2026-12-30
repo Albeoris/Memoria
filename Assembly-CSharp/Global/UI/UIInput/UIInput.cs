@@ -244,7 +244,7 @@ public class UIInput : MonoBehaviour
 
     protected virtual void Update()
     {
-        if (!this.isSelected || this.mSelectTime == Time.frameCount)
+        if (!this.isSelected || this.mSelectTime == Time.frameCount || HonoInputManager.IsOverlayFocused)
             return;
         if (this.mDoInit)
             this.Init();

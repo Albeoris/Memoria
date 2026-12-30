@@ -20,7 +20,7 @@ public class SaveLoadUI : UIScene
 
     private void Update()
     {
-        if (this.IsRenaming)
+        if (this.IsRenaming && !HonoInputManager.IsOverlayFocused)
         {
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
             {

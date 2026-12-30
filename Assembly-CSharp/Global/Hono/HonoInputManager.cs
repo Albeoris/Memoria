@@ -424,6 +424,8 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         {
             if (Application.platform == RuntimePlatform.IPhonePlayer)
                 return this.inputKeysEmpty;
+            if (!AllowUIMouse && !AllowGameMouse)
+                return this.inputKeysWithoutMouse;
             return this.inputKeys3;
         }
     }
@@ -886,19 +888,31 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
     }
 
     // This is set by the ScriptsLoader and is null when no mod uses it.
-    public static IOverloadInputScript InputScript => _inputScript;
-    private static IOverloadInputScript _inputScript;
+    private static volatile InputScriptState _inputScript;
+    public static IOverloadInputScript InputScript => _inputScript?.Script;
+    internal static InputScriptState CurrentInput => _inputScript?.ForFrame(Time.frameCount);
+    internal static Boolean IsOverlayFocused => CurrentInput?.IsOverlayFocused == true;
+    internal static Boolean AllowUIMouse => CurrentInput?.AllowUIMouse != false;
+    internal static Boolean AllowGameMouse => CurrentInput?.AllowGameMouse != false;
+
+    internal static Boolean GetGameMouseUp(Int32 button)
+    {
+        return UnityXInput.Input.GetMouseButtonUp(button) && CurrentInput?.AllowMouseRelease(button) != false;
+    }
 
     public static void SetInputScript(IOverloadInputScript inputScript)
     {
-        if (_inputScript != null && _inputScript != inputScript)
-            Log.Message($"[HonoInputManager] Input script {_inputScript.GetType().FullName} replaced by {inputScript?.GetType().FullName ?? "none"}");
-        _inputScript = inputScript;
+        IOverloadInputScript previous = InputScript;
+        if (previous == inputScript)
+            return;
+        if (previous != null)
+            Log.Message($"[HonoInputManager] Input script {previous.GetType().FullName} replaced by {inputScript?.GetType().FullName ?? "none"}");
+        _inputScript = inputScript == null ? null : new InputScriptState(inputScript);
     }
 
     public Boolean IsInput(Control index)
     {
-        Boolean? modState = HonoInputManager.InputScript?.OverrideInput(index, 0);
+        Boolean? modState = CurrentInput?.GetButton(index, InputEdge.Held);
         if (modState.HasValue)
             return modState.Value;
         Int32 indexInt = (Int32)index;
@@ -911,7 +925,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
 
     public Boolean IsInputDown(Control index)
     {
-        Boolean? modState = HonoInputManager.InputScript?.OverrideInput(index, 1);
+        Boolean? modState = CurrentInput?.GetButton(index, InputEdge.Pressed);
         if (modState.HasValue)
             return modState.Value;
         Int32 indexInt = (Int32)index;
@@ -924,7 +938,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
 
     public Boolean IsInputUp(Control index)
     {
-        Boolean? modState = HonoInputManager.InputScript?.OverrideInput(index, -1);
+        Boolean? modState = CurrentInput?.GetButton(index, InputEdge.Released);
         if (modState.HasValue)
             return modState.Value;
         Int32 indexInt = (Int32)index;
@@ -1079,24 +1093,25 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
 
     public Single GetHorizontalNavigation()
     {
-        if (Application.platform == RuntimePlatform.Android || Application.platform == RuntimePlatform.IPhonePlayer)
-        {
-            Single axis2 = UnityXInput.Input.GetAxis(this.SpecificPlatformHorizontalInputKey);
-            if (Math.Abs(axis2) > 0.01)
-                return axis2;
-        }
-        return UnityXInput.Input.GetAxis(this.DefaultHorizontalInputKey);
+        Single value = this.GetNavigationAxis(true);
+        return CurrentInput?.ResolveAxis(value, true) ?? value;
     }
 
     public Single GetVerticalNavigation()
     {
+        Single value = this.GetNavigationAxis(false);
+        return CurrentInput?.ResolveAxis(value, false) ?? value;
+    }
+
+    private Single GetNavigationAxis(Boolean horizontal)
+    {
         if (Application.platform == RuntimePlatform.Android || Application.platform == RuntimePlatform.IPhonePlayer)
         {
-            Single axis2 = UnityXInput.Input.GetAxis(this.SpecificPlatformVerticalInputKey);
-            if (Math.Abs(axis2) > 0.01)
-                return axis2;
+            Single value = UnityXInput.Input.GetAxis(horizontal ? this.SpecificPlatformHorizontalInputKey : this.SpecificPlatformVerticalInputKey);
+            if (Math.Abs(value) > 0.01)
+                return value;
         }
-        return UnityXInput.Input.GetAxis(this.DefaultVerticalInputKey);
+        return UnityXInput.Input.GetAxis(horizontal ? this.DefaultHorizontalInputKey : this.DefaultVerticalInputKey);
     }
 
     private Vector2 GetJoyStickValue()
@@ -1111,10 +1126,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
     {
         if (VirtualAnalog.HasInput())
             return VirtualAnalog.Value;
-        Vector2 inputAxis = new Vector2(this.GetHorizontalNavigation(), this.GetVerticalNavigation());
-        if (inputAxis.magnitude > 1 && analogControlEnabled)
-            inputAxis.Normalize();
-        return inputAxis;
+        return this.GetJoyStickValue();
     }
 
     private void ScanAndroidSecondarySelectKey()
@@ -1225,6 +1237,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
         KeyCode.Tab
     };
     private KeyCode[] inputKeys3;
+    private readonly KeyCode[] inputKeysWithoutMouse = [KeyCode.KeypadEnter, KeyCode.None, KeyCode.None];
     private KeyCode[] inputKeysEmpty;
     private KeyCode[] inputKeys2Android;
     private String[] joystickKeysPrimary;

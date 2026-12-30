@@ -1408,12 +1408,14 @@ public class ConfigUI : UIScene
 
     private void OnGUI()
     {
-        CheckKeyboardKeys();
+        if (!HonoInputManager.IsOverlayFocused)
+            CheckKeyboardKeys();
     }
 
     private void Update()
     {
-        CheckJoystickKeys();
+        if (!HonoInputManager.IsOverlayFocused)
+            CheckJoystickKeys();
         if (is_vibe && ++vibe_tick > 8)
         {
             is_vibe = false;
