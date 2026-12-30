@@ -4811,11 +4811,11 @@ Final Fantasy IX together: everyone plays their own game and you see each other 
 	
 <Mod>
 	<Name>FF9 AI Voice</Name>
-	<Version>1.1.0</Version>
+	<Version>1.2.0</Version>
 	<InstallationPath>FF9AIVoice</InstallationPath>
 	<Author>KruxSYS</Author>
 	<ReleaseDateOriginal>2026-12-21</ReleaseDateOriginal>
-	<ReleaseDate>2026-12-29</ReleaseDate>
+	<ReleaseDate>2026-12-30</ReleaseDate>
 	<MinimumMemoriaVersion>2026-11-09</MinimumMemoriaVersion>
 	<Category>Voice Acting</Category>
 	<Description>A full AI voice-over for Final Fantasy IX: every character and every story line, with one consistent designed voice per character and an emotion chosen for each line.
@@ -4824,12 +4824,13 @@ The voices are AI-generated. They were designed from written descriptions and no
 
 - 470+ characters, about 18,000 voice files, all four discs
 - Battle shouts for the party (adjustable in BattleVoiceEffects.txt, or delete that file to turn them off)
-- Signs, prompts and tutorials read by a narrator
+- Signs, books and tutorials read by a narrator
 - English only
 
 Voice acting must be enabled in Memoria; the launcher offers to do this when you activate the mod.
 Use only one voice mod at a time.</Description>
-	<PatchNotes>1.1.0: Garnet and Tot fully re-recorded; "Iifa Tree" is now pronounced correctly; no more overlapping voices when choosing the pieces of Ramuh's story.
+	<PatchNotes>1.2.0: scenes that were silent now speak: the Iifa Tree before its battle, Zidane's story in Black Mage Village, Garland's voice in Memoria, Necron's speech, Zidane's nightmare in Pandemonium, Oeilvert, Kuja's palace, Steiner in Treno, Tot's memories and more. New narrator voice, and the narrator no longer reads repeated messages such as item pickups and button prompts.
+1.1.0: Garnet and Tot fully re-recorded; "Iifa Tree" is now pronounced correctly; no more overlapping voices when choosing the pieces of Ramuh's story.
 1.0.0: first catalog release. Zidane re-recorded with a new voice, battle shouts, narrated signs and prompts, real sound effects.</PatchNotes>
 	<Website>https://github.com/KruxSYS/ff9-ai-voice</Website>
 	<DownloadFormat>Zip</DownloadFormat>
