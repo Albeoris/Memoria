@@ -88,6 +88,7 @@ namespace Memoria
         /// <returns>The button's state, or null to keep the game's reading</returns>
         public Boolean? OverrideInput(Control control, Int32 edge);
 
+        /// <summary>Right-click still triggers Cancel while AllowGameMouse is true. Use OverrideInput to block it.</summary>
         /// <returns>Whether the mouse can hover and click the UI</returns>
         public Boolean AllowUIMouse();
 

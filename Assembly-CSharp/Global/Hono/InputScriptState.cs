@@ -16,6 +16,7 @@ internal sealed class InputScriptState
     public Boolean IsOverlayFocused { get; private set; }
     public Boolean AllowUIMouse { get; private set; }
     public Boolean AllowGameMouse { get; private set; }
+    public Boolean HasAxisOverride => _axis.HasValue;
 
     private Int32 _frame = -1;
     private Vector2? _axis;

@@ -892,6 +892,7 @@ public class HonoInputManager : PersistenSingleton<HonoInputManager>
     public static IOverloadInputScript InputScript => _inputScript?.Script;
     internal static InputScriptState CurrentInput => _inputScript?.ForFrame(Time.frameCount);
     internal static Boolean IsOverlayFocused => CurrentInput?.IsOverlayFocused == true;
+    internal static Boolean HasAxisOverride => CurrentInput?.HasAxisOverride == true;
     internal static Boolean AllowUIMouse => CurrentInput?.AllowUIMouse != false;
     internal static Boolean AllowGameMouse => CurrentInput?.AllowGameMouse != false;
 

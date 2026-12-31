@@ -1388,7 +1388,7 @@ public class TitleUI : UIScene
     private void Update()
     {
         this.timer.Update();
-        if (ButtonGroupState.ActiveGroup == TitleUI.MovieGalleryGroupButton && (UIManager.Input.GetKeyTrigger(Control.Confirm) || HonoInputManager.AllowUIMouse && Input.GetMouseButtonDown(0)) && (this.isPlayingMovie || base.Loading))
+        if (!HonoInputManager.IsOverlayFocused && ButtonGroupState.ActiveGroup == TitleUI.MovieGalleryGroupButton && (UIManager.Input.GetKeyTrigger(Control.Confirm) || HonoInputManager.AllowUIMouse && Input.GetMouseButtonDown(0)) && (this.isPlayingMovie || base.Loading))
         {
             OSDLogger.AddStaticMessage(Time.frameCount + " : TAP!");
             if (!this.OnDoubleClickGalleryMovie())

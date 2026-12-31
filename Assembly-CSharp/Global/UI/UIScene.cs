@@ -219,6 +219,8 @@ public class UIScene : MonoBehaviour
 
     public virtual void onPress(GameObject go, Boolean isDown)
     {
+        if (HonoInputManager.IsOverlayFocused)
+            return;
         if (!isDown)
         {
             Int32 currentTouchID = UICamera.currentTouchID;
