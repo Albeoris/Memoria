@@ -4808,5 +4808,35 @@ Final Fantasy IX together: everyone plays their own game and you see each other 
 
 3.2: chocobo races between players (up to 8, three tracks, items, a character of your choice, a ranking), with the chocobo you raise in your garden's pen; server list on the title screen, no address to type any more; new house with an upper floor and a garden; vegetable garden to grow plants and make potions; five new pieces of furniture, including a record player that plays the game's music; 60 pieces of furniture per house; Christmas trees and Halloween pumpkins on the world map, depending on the season. Requires CoopServer 1.60.</PatchNotes>
 </Mod>
+	
+<Mod>
+	<Name>FF9 AI Voice</Name>
+	<Version>1.2.0</Version>
+	<InstallationPath>FF9AIVoice</InstallationPath>
+	<Author>KruxSYS</Author>
+	<ReleaseDateOriginal>2026-12-21</ReleaseDateOriginal>
+	<ReleaseDate>2026-12-30</ReleaseDate>
+	<MinimumMemoriaVersion>2026-11-09</MinimumMemoriaVersion>
+	<Category>Voice Acting</Category>
+	<Description>A full AI voice-over for Final Fantasy IX: every character and every story line, with one consistent designed voice per character and an emotion chosen for each line.
+
+The voices are AI-generated. They were designed from written descriptions and no real person's voice was cloned. Nothing replaces genuine voice actors: for a human performance, play Tsunamods' ECHO-S 9.
+
+- 470+ characters, about 18,000 voice files, all four discs
+- Battle shouts for the party (adjustable in BattleVoiceEffects.txt, or delete that file to turn them off)
+- Signs, books and tutorials read by a narrator
+- English only
+
+Voice acting must be enabled in Memoria; the launcher offers to do this when you activate the mod.
+Use only one voice mod at a time.</Description>
+	<PatchNotes>1.2.0: scenes that were silent now speak: the Iifa Tree before its battle, Zidane's story in Black Mage Village, Garland's voice in Memoria, Necron's speech, Zidane's nightmare in Pandemonium, Oeilvert, Kuja's palace, Steiner in Treno, Tot's memories and more. New narrator voice, and the narrator no longer reads repeated messages such as item pickups and button prompts.
+1.1.0: Garnet and Tot fully re-recorded; "Iifa Tree" is now pronounced correctly; no more overlapping voices when choosing the pieces of Ramuh's story.
+1.0.0: first catalog release. Zidane re-recorded with a new voice, battle shouts, narrated signs and prompts, real sound effects.</PatchNotes>
+	<Website>https://github.com/KruxSYS/ff9-ai-voice</Website>
+	<DownloadFormat>Zip</DownloadFormat>
+	<DownloadUrl>https://github.com/KruxSYS/ff9-ai-voice/releases/latest/download/FF9AIVoice.zip</DownloadUrl>
+	<PreviewFileUrl>https://raw.githubusercontent.com/KruxSYS/ff9-ai-voice/main/VoiceMod/studio/app/mod_preview.jpg</PreviewFileUrl>
+	<IncompatibleWith>KupoMail</IncompatibleWith>
+</Mod>
 
 </ModCatalog>
