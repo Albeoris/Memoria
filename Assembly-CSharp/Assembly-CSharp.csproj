@@ -791,6 +791,7 @@
     <Compile Include="Global\Hono\HonoEventObject.cs" />
     <Compile Include="Global\Hono\HonoFading.cs" />
     <Compile Include="Global\Hono\HonoInputManager.cs" />
+    <Compile Include="Global\Hono\InputScriptState.cs" />
     <Compile Include="Global\Hono\HonoRearTouchManager.cs" />
     <Compile Include="Global\Hono\Tween\HonoTweenClipping.cs" />
     <Compile Include="Global\Hono\Tween\HonoTweenPosition.cs" />

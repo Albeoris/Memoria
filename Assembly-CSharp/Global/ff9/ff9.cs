@@ -5985,7 +5985,7 @@ public static class ff9
         if (Configuration.Worldmap.AlternateControls)
         {
             Single y = UnityXInput.XInputManager.Instance.CurrentState.ThumbSticks.Right.Y;
-            if (Mathf.Abs(y) <= Configuration.AnalogControl.StickThreshold)
+            if (Mathf.Abs(y) <= Configuration.AnalogControl.StickThreshold || HonoInputManager.IsOverlayFocused || HonoInputManager.HasAxisOverride)
             {
                 y = 0f;
             }
@@ -6342,6 +6342,11 @@ public static class ff9
 
     public static void w_moveGetPadStateR(out Int32 vy)
     {
+        if (HonoInputManager.IsOverlayFocused)
+        {
+            vy = 0;
+            return;
+        }
         Boolean flyingVehicle = ff9.w_moveCHRControlPtr != null && ff9.w_moveCHRControlPtr.flg_fly;
         Boolean goBackward = false;
         Boolean goForward = false;
@@ -6368,7 +6373,14 @@ public static class ff9
         {
             Single rightStickY = UnityXInput.XInputManager.Instance.CurrentState.ThumbSticks.Right.Y;
             if (Configuration.Worldmap.AlternateControls)
+            {
                 rightStickY = UnityXInput.XInputManager.Instance.CurrentState.ThumbSticks.Left.Y;
+                rightStickY = HonoInputManager.CurrentInput?.ResolveAxis(rightStickY, false) ?? rightStickY;
+            }
+            else if (HonoInputManager.HasAxisOverride)
+            {
+                rightStickY = 0f;
+            }
             if (Mathf.Abs(rightStickY) > Configuration.AnalogControl.StickThreshold)
             {
                 if (Configuration.AnalogControl.Enabled && !Configuration.Worldmap.AlternateControls)

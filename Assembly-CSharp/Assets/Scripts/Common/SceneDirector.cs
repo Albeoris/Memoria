@@ -347,7 +347,8 @@ namespace Assets.Scripts.Common
 
                         yield return new WaitForEndOfFrame();
                     }
-                    while (!PersistenSingleton<HonoInputManager>.Instance.IsInputDown(Control.Confirm)
+                    while (HonoInputManager.IsOverlayFocused
+                        || !PersistenSingleton<HonoInputManager>.Instance.IsInputDown(Control.Confirm)
                         && !PersistenSingleton<HonoInputManager>.Instance.IsInputDown(Control.Cancel)
                         && !PersistenSingleton<HonoInputManager>.Instance.IsInputDown(Control.Menu)
                         && !PersistenSingleton<HonoInputManager>.Instance.IsInputDown(Control.Special)

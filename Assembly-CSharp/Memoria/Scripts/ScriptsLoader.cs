@@ -316,6 +316,8 @@ namespace Memoria.Scripts
                     throw new FileNotFoundException($"[ScriptsLoader] Cannot load Memoria.Scripts.dll because a file does not exist: [{mainDllPath}].", mainDllPath);
                 }
 
+                // HonoInputManager reads input from boot, before scripts load.
+                HonoInputManager.SetInputScript(GetOverloadedMethod(typeof(IOverloadInputScript)) as IOverloadInputScript);
                 BattleVoice.Initialize();
             }
             catch (Exception ex)
@@ -361,6 +363,8 @@ namespace Memoria.Scripts
                 if (interf == typeof(IOverloadOnBattleInitScript))
                     result.OverloadableMethodScripts[interf] = type;
                 if (interf == typeof(IOverloadVABattleScript))
+                    result.OverloadableMethodScripts[interf] = type;
+                if (interf == typeof(IOverloadInputScript))
                     result.OverloadableMethodScripts[interf] = type;
             }
         }

@@ -624,7 +624,9 @@ public partial class FieldMapActorController : HonoBehavior
         //   PersistenSingleton<HonoInputManager>.Instance.CheckPersistentDirectionInput ----------> Keyboard arrow keys and WASD keys (user32.dll)
         // The Steam overlay should be fixed and a good controller configuration should be setup from the player's end
         HonoInputManager honoInput = PersistenSingleton<HonoInputManager>.Instance;
-        Boolean isStickMovement = !honoInput.CheckPersistentDirectionInput(Control.Up)
+        // An axis supplied by a mod is always a stick, whatever the physical devices do.
+        Boolean isStickMovement = HonoInputManager.HasAxisOverride
+                               || !honoInput.CheckPersistentDirectionInput(Control.Up)
                                && !honoInput.CheckPersistentDirectionInput(Control.Down)
                                && !honoInput.CheckPersistentDirectionInput(Control.Left)
                                && !honoInput.CheckPersistentDirectionInput(Control.Right)
@@ -1731,13 +1733,13 @@ public partial class FieldMapActorController : HonoBehavior
 
     private void CheckPosInProjectedWalkMesh()
     {
-        if (Configuration.Control.DisableMouseInFields)
+        if (Configuration.Control.DisableMouseInFields || !HonoInputManager.AllowGameMouse)
             return;
         if ((this.charFlags & 1) == 0)
             return;
         Boolean issueMoveByMouse = false;
         Boolean debugTeleport = false;
-        if (Input.GetMouseButtonUp(0) || Input.GetMouseButtonUp(1))
+        if (HonoInputManager.GetGameMouseUp(0) || HonoInputManager.GetGameMouseUp(1))
             issueMoveByMouse = true;
         if (!issueMoveByMouse && !debugTeleport)
             return;

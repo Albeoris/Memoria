@@ -71,7 +71,7 @@ public class OnScreenButton : MonoBehaviour
                 {
                     flag = (!(this.buttonGroupState != (UnityEngine.Object)null) || this.buttonGroupState.ProcessTouch());
                 }
-                if (flag)
+                if (flag && UICamera.currentTouch?.isCanceled != true)
                 {
                     UICamera.Notify(PersistenSingleton<UIManager>.Instance.gameObject, "OnScreenButtonPressed", base.gameObject);
                 }

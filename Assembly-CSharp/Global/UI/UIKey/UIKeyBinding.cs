@@ -85,6 +85,14 @@ public class UIKeyBinding : MonoBehaviour
 
     protected virtual void Update()
     {
+        if (HonoInputManager.IsOverlayFocused)
+        {
+            if (this.mPress && (this.action == UIKeyBinding.Action.PressAndClick || this.action == UIKeyBinding.Action.All))
+                this.OnBindingPress(false);
+            this.mPress = false;
+            this.mIgnoreUp = false;
+            return;
+        }
         if (UICamera.inputHasFocus)
         {
             return;

@@ -80,4 +80,30 @@ namespace Memoria
         /// <summary>Called to initialize the voice acting battle script (subscribe to BattleVoice events there)</summary>
         public void Initialize();
     }
+
+    public interface IOverloadInputScript
+    {
+        /// <summary>Override a button for the current frame. The game reads each (control, edge) at most once per frame.
+        /// Edge is 0 (held), 1 (pressed) or -1 (released). Held directions also drive movement and menu navigation.</summary>
+        /// <returns>The button's state, or null to keep the game's reading</returns>
+        public Boolean? OverrideInput(Control control, Int32 edge);
+
+        /// <summary>Right-click still triggers Cancel while AllowGameMouse is true. Use OverrideInput to block it.</summary>
+        /// <returns>Whether the mouse can hover and click the UI</returns>
+        public Boolean AllowUIMouse();
+
+        /// <returns>Whether mouse clicks can confirm or move the player</returns>
+        public Boolean AllowGameMouse();
+
+        /// <returns>Whether a mod overlay owns menu input, including navigation, hotkeys and mouse clicks.</returns>
+        public Boolean IsOverlayFocused();
+    }
+
+    public interface IOverloadInputAxisScript : IOverloadInputScript
+    {
+        /// <summary>Optionally supply the movement and navigation stick once per frame, with positive Y pointing up.</summary>
+        /// <returns>A vector with components in [-1, 1] instead of held directions, or null to use the normal button overrides.
+        /// Vector2.zero suppresses physical movement.</returns>
+        public Vector2? OverrideAxis();
+    }
 }

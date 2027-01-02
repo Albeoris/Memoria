@@ -56,7 +56,8 @@ public class VirtualAnalog : Singleton<VirtualAnalog>
     {
         get
         {
-            return Singleton<VirtualAnalog>.Instance.GetAnalogValueInst().normalized * Singleton<VirtualAnalog>.Instance.GetMagnitudeRatioInst();
+            Vector2 value = Singleton<VirtualAnalog>.Instance.GetAnalogValueInst().normalized * Singleton<VirtualAnalog>.Instance.GetMagnitudeRatioInst();
+            return HonoInputManager.CurrentInput?.ResolveAxes(value) ?? value;
         }
     }
 
@@ -87,7 +88,8 @@ public class VirtualAnalog : Singleton<VirtualAnalog>
 
     public static Vector2 GetAnalogValue()
     {
-        return Singleton<VirtualAnalog>.Instance.GetAnalogValueInst();
+        Vector2 value = Singleton<VirtualAnalog>.Instance.GetAnalogValueInst();
+        return HonoInputManager.CurrentInput?.ResolveAxes(value) ?? value;
     }
 
     public Boolean HasInputInst()
