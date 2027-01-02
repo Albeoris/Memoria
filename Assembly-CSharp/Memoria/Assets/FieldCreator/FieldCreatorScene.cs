@@ -21,7 +21,7 @@ namespace Memoria.Assets
 
         public static Boolean initialized = false;
         private static Boolean isUpdatingControl = false;
-        private static FileSystemWatcher fileControlWatcher;
+        private static MemoriaFileSystemWatcher fileControlWatcher;
         private static GameObject fieldMapGo;
 
         private static ControlPanel controlPanel;
@@ -1128,10 +1128,10 @@ namespace Memoria.Assets
             return fieldCamera;
         }
 
-        private static FileSystemWatcher CreateWatcher()
+        private static MemoriaFileSystemWatcher CreateWatcher()
         {
             // Dummied
-            FileSystemWatcher watcher = new FileSystemWatcher(EditorDirectory);
+            MemoriaFileSystemWatcher watcher = new MemoriaFileSystemWatcher(EditorDirectory);
             GameLoopManager.Quit += watcher.Dispose;
             watcher.Filter = ControlFileName;
             watcher.IncludeSubdirectories = false;

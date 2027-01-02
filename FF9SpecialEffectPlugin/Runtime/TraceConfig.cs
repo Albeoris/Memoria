@@ -1,3 +1,4 @@
+using Memoria.Prime;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -372,7 +373,7 @@ internal sealed class TraceConfigWatcher : IDisposable
 {
     public const int DebounceMilliseconds = 150;
 
-    private readonly FileSystemWatcher _watcher;
+    private readonly MemoriaFileSystemWatcher _watcher;
     private readonly Timer _timer;
     private int _disposed;
 
@@ -386,7 +387,7 @@ internal sealed class TraceConfigWatcher : IDisposable
                 changed(this);
             }
         });
-        _watcher = new FileSystemWatcher(directory, Path.GetFileName(path))
+        _watcher = new MemoriaFileSystemWatcher(directory, Path.GetFileName(path))
         {
             NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.CreationTime,
             IncludeSubdirectories = false,

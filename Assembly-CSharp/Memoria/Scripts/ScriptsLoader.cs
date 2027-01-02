@@ -19,7 +19,7 @@ namespace Memoria.Scripts
     {
         private static volatile Task s_initializationTask;
         private static volatile Dictionary<String, Shader> s_shaders;
-        private static volatile FileSystemWatcher s_watcher;
+        private static volatile MemoriaFileSystemWatcher s_watcher;
 
         public static void InitializeAsync()
         {
@@ -83,7 +83,7 @@ namespace Memoria.Scripts
                         if (!foundOneDir)
                         {
                             // ReSharper disable once InconsistentlySynchronizedField
-                            s_watcher = new FileSystemWatcher(rootPath, "*");
+                            s_watcher = new MemoriaFileSystemWatcher(rootPath, "*");
                             GameLoopManager.Quit += s_watcher.Dispose;
 
                             s_watcher.IncludeSubdirectories = true;

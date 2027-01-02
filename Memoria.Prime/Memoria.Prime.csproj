@@ -96,6 +96,7 @@
     <Compile Include="ExtensionMethodsVector3.cs" />
     <Compile Include="FileCommander.cs" />
     <Compile Include="GameLoopManager.cs" />
+    <Compile Include="MemoriaFileSystemWatcher.cs" />
     <Compile Include="ExtensionMethodsIDisposable.cs" />
     <Compile Include="ExtensionMethodsIList.cs" />
     <Compile Include="IL\Expressions.cs" />

@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Memoria.Prime\MemoriaFileSystemWatcher.cs" Link="IO\MemoriaFileSystemWatcher.cs" />
     <ProjectReference Include="..\Memoria.Launcher\Memoria.Launcher.csproj">
       <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
     </ProjectReference>

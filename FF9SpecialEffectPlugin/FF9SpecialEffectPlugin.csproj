@@ -35,6 +35,7 @@
     <Win32Resource>Resources/FF9SpecialEffectPlugin.res</Win32Resource>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\Memoria.Prime\MemoriaFileSystemWatcher.cs" Link="Runtime\MemoriaFileSystemWatcher.cs" />
     <EmbeddedResource Include="ModuleData.bin" LogicalName="ModuleData.bin" />
   </ItemGroup>
   <Import Project="Standalone.Build.targets" />

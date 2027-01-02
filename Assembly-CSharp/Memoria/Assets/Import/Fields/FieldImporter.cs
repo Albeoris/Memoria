@@ -23,7 +23,7 @@ namespace Memoria.Assets
         private volatile Dictionary<Int32, String[]> _cache = new Dictionary<Int32, String[]>();
 
         private volatile Boolean _initialized;
-        private volatile FileSystemWatcher _watcher;
+        private volatile MemoriaFileSystemWatcher _watcher;
         private volatile AutoResetEvent _watcherEvent;
         private volatile Task _watcherTask;
         private Int32 _fieldZoneId;
@@ -98,7 +98,7 @@ namespace Memoria.Assets
                     _watcherEvent = new AutoResetEvent(false);
                     _watcherTask = Task.Run(DoWatch);
 
-                    _watcher = new FileSystemWatcher(directory, "*.*");
+                    _watcher = new MemoriaFileSystemWatcher(directory, "*.*");
                     GameLoopManager.Quit += _watcher.Dispose;
 
                     _watcher.Changed += OnChangedFileInDirectory;
