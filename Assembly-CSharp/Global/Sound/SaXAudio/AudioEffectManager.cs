@@ -25,7 +25,7 @@ namespace Global.Sound.SaXAudio
         private static List<EffectPreset> currentPresets = new List<EffectPreset>();
 
         private static Boolean initialized = false;
-        private static FileSystemWatcher watcher = null;
+        private static MemoriaFileSystemWatcher watcher = null;
 
         public static Boolean IsSaXAudio { get; private set; } = ISdLibAPIProxy.Instance is SdLibAPIWithSaXAudio;
 
@@ -359,7 +359,7 @@ namespace Global.Sound.SaXAudio
 
             if (watcher == null)
             {
-                watcher = new FileSystemWatcher("./", Path.GetFileName(FILENAME));
+                watcher = new MemoriaFileSystemWatcher("./", Path.GetFileName(FILENAME));
                 watcher.IncludeSubdirectories = true;
                 watcher.NotifyFilter = NotifyFilters.LastWrite;
                 watcher.Changed += (sender, e) =>

@@ -12,7 +12,7 @@ namespace Memoria
     {
         private const String ConfigurationFileName = "Memoria.ini";
         private static readonly Configuration Instance;
-        private static readonly FileSystemWatcher Watcher;
+        private static readonly MemoriaFileSystemWatcher Watcher;
         private static volatile Boolean s_changed;
 
         static Configuration()
@@ -22,9 +22,9 @@ namespace Memoria
             LoadSafe();
         }
 
-        private static FileSystemWatcher CreateWatcher()
+        private static MemoriaFileSystemWatcher CreateWatcher()
         {
-            FileSystemWatcher watcher = new FileSystemWatcher();
+            MemoriaFileSystemWatcher watcher = new MemoriaFileSystemWatcher();
             GameLoopManager.Quit += watcher.Dispose;
             watcher.Filter = ConfigurationFileName;
 

@@ -38,7 +38,7 @@ namespace Memoria.Data
             if (!Configuration.VoiceActing.Enabled)
                 return;
 
-            FileSystemWatcher watcher = new FileSystemWatcher("./", $"*{BattleVoicePath}");
+            MemoriaFileSystemWatcher watcher = new MemoriaFileSystemWatcher("./", $"*{BattleVoicePath}");
             watcher.IncludeSubdirectories = true;
             watcher.NotifyFilter = NotifyFilters.LastWrite;
             watcher.Changed += (sender, e) =>
